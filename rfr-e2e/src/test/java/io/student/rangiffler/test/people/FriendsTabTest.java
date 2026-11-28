@@ -1,6 +1,7 @@
 package io.student.rangiffler.test.people;
 
 import io.qameta.allure.Allure;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
@@ -46,7 +47,7 @@ public class FriendsTabTest extends BaseUiTest {
             .open()
             .clickFriendsTab()
             .checkThatUsersCount(1)
-            .checkThatFriend(friend.username())
+            .checkThatStatus(friend.username(), FriendStatus.FRIEND)
             .checkThatUserAbsent(income.username())
             .checkThatUserAbsent(outcome.username())
     );

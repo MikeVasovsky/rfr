@@ -3,6 +3,7 @@ package io.student.rangiffler.page.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -26,26 +27,15 @@ public final class PeopleRow {
     return this;
   }
 
-  @Step("Проверить друга: кнопка Remove")
-  public PeopleRow checkThatFriend() {
+  @Step("Проверить статус friendship: {status}")
+  public PeopleRow checkThatStatus(FriendStatus status) {
     assertThat(root).isVisible();
-    assertThat(button(PeopleAction.REMOVE)).isVisible();
-    return this;
-  }
-
-  @Step("Проверить входящее invitation: Accept и Decline")
-  public PeopleRow checkThatIncomeInvitation() {
-    assertThat(root).isVisible();
-    assertThat(button(PeopleAction.ACCEPT)).isVisible();
-    assertThat(button(PeopleAction.DECLINE)).isVisible();
-    return this;
-  }
-
-  @Step("Проверить исходящее invitation: Waiting... и Cancel")
-  public PeopleRow checkThatOutcomeInvitation() {
-    assertThat(root).isVisible();
-    assertThat(root.getByText("Waiting...", exactLocatorText())).isVisible();
-    assertThat(button(PeopleAction.CANCEL)).isVisible();
+    for (PeopleAction action : status.actions()) {
+      assertThat(button(action)).isVisible();
+    }
+    if (status.waiting()) {
+      assertThat(root.getByText(status.waitingLabel(), exactLocatorText())).isVisible();
+    }
     return this;
   }
 

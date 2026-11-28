@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.page.component.PeopleTable;
 import io.student.rangiffler.page.component.Snackbar;
@@ -153,21 +154,9 @@ public final class PeoplePage {
     return this;
   }
 
-  @Step("Проверить друга {username}: строка и кнопка Remove")
-  public PeoplePage checkThatFriend(String username) {
-    peopleTable.row(username).checkThatFriend();
-    return this;
-  }
-
-  @Step("Проверить входящее invitation {username}: строка и кнопки Accept / Decline")
-  public PeoplePage checkThatIncomeInvitation(String username) {
-    peopleTable.row(username).checkThatIncomeInvitation();
-    return this;
-  }
-
-  @Step("Проверить исходящее invitation {username}: строка, Waiting... и Cancel")
-  public PeoplePage checkThatOutcomeInvitation(String username) {
-    peopleTable.row(username).checkThatOutcomeInvitation();
+  @Step("Проверить пользователя {username}: статус {status}")
+  public PeoplePage checkThatStatus(String username, FriendStatus status) {
+    peopleTable.row(username).checkThatStatus(status);
     return this;
   }
 }
