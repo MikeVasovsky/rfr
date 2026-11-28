@@ -45,6 +45,7 @@ public final class PeopleTable {
   @Step("Проверить, что в таблице ровно пользователи {usernames}")
   public PeopleTable checkThatPeople(List<String> usernames) {
     assertAll(
+        "Таблица People не совпала с ожидаемым составом пользователей: " + usernames,
         Stream.concat(
             Stream.<Executable>of(() -> assertThat(tableRows).hasCount(usernames.size())),
             usernames.stream().<Executable>map(username -> () -> assertThat(rowLocator(username)).isVisible())
