@@ -33,4 +33,12 @@ public enum FriendStatus {
   public String waitingLabel() {
     return waiting ? WAITING_LABEL : null;
   }
+
+  @Override
+  public String toString() {
+    if (waiting) {
+      return name() + "{waiting=" + WAITING_LABEL + ", actions=" + actions + "}";
+    }
+    return name() + "{waiting=false, actions=" + actions + "}";
+  }
 }

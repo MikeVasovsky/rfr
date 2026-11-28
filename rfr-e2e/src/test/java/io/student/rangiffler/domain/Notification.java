@@ -25,6 +25,6 @@ public enum Notification {
 
   @Override
   public String toString() {
-    return text;
+    return name() + "{text=" + text + "}";
   }
 }

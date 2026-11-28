@@ -42,6 +42,8 @@ description: >-
 
 **Реализации `SuiteExtension` — только ServiceLoader.** `StandReadinessExtension`, `StandSchemaExtension`, `AllureEnvironmentExtension` и другие impl `SuiteExtension` регистрируются через `META-INF/services/org.junit.jupiter.api.extension.Extension` (при `junit.jupiter.extensions.autodetection.enabled=true`). Подключение через `@ExtendWith` / meta с `@ExtendWith` / `@RegisterExtension` на тестовом классе — **ошибка** ревью (ломает единый suite-порядок и обходит SPI). Проба: временный `@ExtendWith(StandReadinessExtension.class)` должен дать это замечание.
 
+**Allure `@Step` и `toString`.** Если объект (enum, record, class) подставляется в текст шага Allure через плейсхолдер `{name}` в `@Step("… {name} …")`, у типа обязан быть осмысленный `toString()`, который выводит **всё важное содержимое** для отчёта (не default `Enum.name()` / identity hash и не «пустой» toString). Примеры: `FriendStatus` — имя статуса, список кнопок (`PeopleAction`) и флаг/лейбл Waiting; `Notification` / `PeopleAction` / `PeopleTab` — UI-текст. Ошибка ревью: тип в `{…}` шага без override `toString` или toString без полей, по которым читают шаг в Allure.
+
 **Каждый вывод подтверждён** пробой в `jupiter/probe/user|pool/*` через оркестраторы `test/extension/user|pool/*` (EngineTestKit, exists() из db, цели Observed и Failing) или конкретной строкой кода; без найденной причины изменений не предлагать.
 
 ## Формат ответа
