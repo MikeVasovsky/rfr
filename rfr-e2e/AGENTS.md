@@ -13,7 +13,7 @@
 
 ## Неочевидное
 
-- Page Objects — skill `page-object-tests` (`.cursor/skills/page-object-tests/SKILL.md`).
+- Page Objects — skill `page-object-tests` (`.cursor/skills/page-object-tests/SKILL.md`). В `checkThat…` с >1 Playwright-assert — один `Assertions.assertAll` (единственное разрешённое исключение JUnit Assertions в PO).
 - `domain/` — enum UI-текстов: `Notification` (snackbar), `PeopleAction` (кнопки строки People), `FriendStatus` (кнопки + Waiting по статусу). Проверка уведомлений — только через `page/component/Snackbar` (страницы делегируют `checkThatNotification` / `checkThatProfileUpdated`); статус строки — `PeoplePage.checkThatStatus` / `PeopleRow.checkThatStatus`.
 - Вход только через UI; токены в `localStorage` не подставлять.
 - Проход через Playwright MCP ≠ зелёный тест; успех — JUnit через Gradle (`README.md`, `allure-report.ps1`).

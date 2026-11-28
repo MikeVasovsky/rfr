@@ -24,7 +24,9 @@ description: >-
 
 7. Действие отдельно от проверки: `fill…`/`click…` ничего не проверяют; `checkThat…` только проверяют и ничего не кликают.
    **Assertions — только Playwright web-first:** `PlaywrightAssertions.assertThat(page|locator)` (`isVisible`, `hasText`, `hasURL`, …). Не использовать `assertThat(apiResponse)` в PO/UI-тестах как замену UI-проверки.
-   **Запрещено** любые другие проверки в UI Page Object / UI-тестах: `org.junit.jupiter.api.Assertions` / `assertEquals` / `assertTrue`, AssertJ, Hamcrest, TestNG Assert, `locator.isVisible()` / `isHidden()` / `count()` / `textContent()` + ручной assert, `waitForTimeout`, самописные poll/retry. Состояние страницы ждут только web-first assertions и auto-wait у `click`/`fill`.
+   **Запрещено** любые другие проверки в UI Page Object / UI-тестах: `org.junit.jupiter.api.Assertions` (`assertEquals` / `assertTrue` / …), AssertJ, Hamcrest, TestNG Assert, `locator.isVisible()` / `isHidden()` / `count()` / `textContent()` + ручной assert, `waitForTimeout`, самописные poll/retry. Состояние страницы ждут только web-first assertions и auto-wait у `click`/`fill`.
+   **Исключение:** `org.junit.jupiter.api.Assertions.assertAll` (и `Executable`) — разрешён в PO и UI-тестах **только** как обёртка над несколькими Playwright `assertThat` в одном методе. Другие методы `Assertions.*` по-прежнему запрещены.
+   **Несколько assert в одном методе:** если в методе больше одного `assertThat` / проверки — обернуть их в один `assertAll("…", …)` (лямбды/`Executable`), чтобы Allure/JUnit показали все падения сразу, а не остановились на первом. Заголовок `assertAll` — понятное **сообщение о сути ошибки** (какое бизнес-ожидание нарушено), не копия `@Step`. Один assert — без `assertAll`.
 
 7a. **PO только UI — без транспорта и бэка.** Page Object и `page/component` ничего не знают про HTTP/GraphQL/REST, URL API, тело запроса, `operationName`, статусы ответа и сеть.
    **Запрещено** в PO: `page.waitForResponse` / `waitForRequest`, `page.route` / `unroute`, разбор `response.request().postData()`, фильтры по `/graphql` и именам операций (`UpdateUser` и т.п.), прямые API-вызовы, ожидание бэка вместо UI.
