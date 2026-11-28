@@ -44,7 +44,7 @@ description: >-
 
 14. Без комментариев к методам и полям: смысл методов передают имена и текст `@Step`. Над каждым классом — краткий Javadoc: за что отвечает класс.
 
-15. Тексты уведомлений — только `domain.Notification`; проверка — только через `page/component/Snackbar` (`checkThatShown`), страница делегирует (`checkThatNotification`, `checkThatProfileUpdated`). Подписи кнопок строки People — `domain.PeopleAction` (не строковые литералы в PO/тестах). Новый текст UI — новое значение enum. Локальный текст состояния одного компонента (`Waiting...` в `PeopleRow`) может остаться строкой в одном локаторе.
+15. Тексты уведомлений — только `domain.Notification`; проверка — только через `page/component/Snackbar` (`checkThatShown`), страница делегирует (`checkThatNotification`, `checkThatProfileUpdated`). Подписи кнопок строки People — `domain.PeopleAction`. Статус friendship в строке — `domain.FriendStatus` (кнопки + плашка Waiting); проверка — `PeopleRow.checkThatStatus` / `PeoplePage.checkThatStatus` (не строковые литералы Waiting/кнопок в PO/тестах). Новый текст UI — новое значение enum.
 
 16. Группы тестов — через JUnit `@Tag` (или мета-аннотацию с `@Tag`). Каждый конкретный UI-`*Test` помечай `@UiTest` (`@Tag("UI")`); `BaseUiTest` поднимает браузер/timeout и даёт `@Tag("ui")` для stand/фильтра. Не-UI заглушки — `@Tag("fake")`. Запуск: `-DincludeTags=ui` / `UI` или `.\allure-report.ps1 -Tag ui`. Допустимые теги — `rfr-e2e/README.md`; новый тег сначала в README и сюда.
 
@@ -53,7 +53,7 @@ description: >-
 ## Where code lives
 
 - Config: `rfr-e2e/.../config/TestConfig.java`
-- Domain enums: `rfr-e2e/.../domain/` (`Notification`, `PeopleAction`)
+- Domain enums: `rfr-e2e/.../domain/` (`Notification`, `PeopleAction`, `FriendStatus`)
 - Pages: `rfr-e2e/.../page/`
 - Components: `rfr-e2e/.../page/component/` (`HeaderComponent`, `CredentialsForm`, `Snackbar`, `PeopleTable` → `PeopleRow`)
 - Locator helpers: `rfr-e2e/.../utils/LocatorOptions.java`
