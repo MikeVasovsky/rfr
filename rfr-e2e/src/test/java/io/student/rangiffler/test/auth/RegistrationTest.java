@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.auth;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.data.db.AuthAccount;
 import io.student.rangiffler.data.db.Friendships;
 import io.student.rangiffler.data.db.Profile;
@@ -26,28 +25,22 @@ public class RegistrationTest extends BaseUiTest {
     TestUser user = RandomDataUtils.createUser();
     String successMessage = "Congratulations! You've registered!";
     try {
-      Allure.step("Открыть лендинг и перейти к регистрации", () ->
-          new LandingPage(page)
-              .open()
-              .clickRegister()
-      );
+      new LandingPage(page)
+          .open()
+          .clickRegister();
 
-      Allure.step("Зарегистрировать нового пользователя", () ->
-          new RegisterPage(page)
-              .fillRegistrationForm(user.username(), user.password())
-              .clickSignUp()
-              .checkThatSuccessMessage(successMessage)
-              .clickSignIn()
-      );
+      new RegisterPage(page)
+          .fillRegistrationForm(user.username(), user.password())
+          .clickSignUp()
+          .checkThatSuccessMessage(successMessage)
+          .clickSignIn();
 
-      Allure.step("Войти с зарегистрированными данными и проверить авторизацию", () ->
-          new LandingPage(page)
-              .clickLogin()
-              .fillLoginForm(user.username(), user.password())
-              .clickSignIn()
-              .checkThatUrl(MyTravelsPage.URL)
-              .checkThatUserIsAuthorized()
-      );
+      new LandingPage(page)
+          .clickLogin()
+          .fillLoginForm(user.username(), user.password())
+          .clickSignIn()
+          .checkThatUrl(MyTravelsPage.URL)
+          .checkThatUserIsAuthorized();
     } finally {
       Friendships.of(user).delete();
       Profile.of(user).delete();

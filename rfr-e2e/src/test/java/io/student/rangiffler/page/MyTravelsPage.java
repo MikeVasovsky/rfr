@@ -5,8 +5,10 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.page.component.HeaderComponent;
 import io.student.rangiffler.page.component.PhotoCard;
+import io.student.rangiffler.page.component.Snackbar;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
@@ -21,6 +23,7 @@ public final class MyTravelsPage {
 
   private final Page page;
   private final HeaderComponent header;
+  private final Snackbar snackbar;
   private final Locator travelsFilter;
   private final Locator photoCards;
   private final Locator countriesVisited;
@@ -28,6 +31,7 @@ public final class MyTravelsPage {
   public MyTravelsPage(Page page) {
     this.page = page;
     this.header = new HeaderComponent(page);
+    this.snackbar = new Snackbar(page);
     this.travelsFilter = page.getByRole(AriaRole.GROUP, exactRole("Travels filter"));
     this.photoCards = page.getByRole(AriaRole.ARTICLE);
     this.countriesVisited = page.getByRole(AriaRole.BUTTON)
@@ -72,6 +76,18 @@ public final class MyTravelsPage {
   @Step("Проверить, что на ленте {expectedCount} фото")
   public MyTravelsPage checkThatPhotoCount(int expectedCount) {
     assertThat(photoCards).hasCount(expectedCount);
+    return this;
+  }
+
+  @Step("Проверить уведомление на My Travels: {notification}")
+  public MyTravelsPage checkThatNotification(Notification notification) {
+    snackbar.checkThatShown(notification);
+    return this;
+  }
+
+  @Step("Перезагрузить страницу My Travels")
+  public MyTravelsPage reload() {
+    page.reload();
     return this;
   }
 

@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.people;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
@@ -23,12 +22,10 @@ public class OutcomeInvitationsTabTest extends BaseUiTest {
   void shouldShowEmptyOutcomeInvitations(@User TestUser user) {
     login(user);
 
-    Allure.step("На Outcome invitations нет пользователей", () ->
-        new PeoplePage(page)
-            .open()
-            .clickOutcomeInvitationsTab()
-            .checkThatNoUsersYet()
-    );
+    new PeoplePage(page)
+        .open()
+        .clickOutcomeInvitationsTab()
+        .checkThatNoUsersYet();
   }
 
   @Test
@@ -42,25 +39,21 @@ public class OutcomeInvitationsTabTest extends BaseUiTest {
     TestUser income = user.incomeInvitations().get(0);
     TestUser outcome = user.outcomeInvitations().get(0);
 
-    Allure.step("Outcome invitations: заявка с Waiting.../Cancel, чужие связи отсутствуют", () ->
-        new PeoplePage(page)
-            .open()
-            .clickOutcomeInvitationsTab()
-            .checkThatUsersCount(1)
-            .checkThatStatus(outcome.username(), FriendStatus.INVITATION_SENT)
-            .checkThatUserAbsent(friend.username())
-            .checkThatUserAbsent(income.username())
-    );
+    new PeoplePage(page)
+        .open()
+        .clickOutcomeInvitationsTab()
+        .checkThatUsersCount(1)
+        .checkThatStatus(outcome.username(), FriendStatus.INVITATION_SENT)
+        .checkThatUserAbsent(friend.username())
+        .checkThatUserAbsent(income.username());
   }
 
   private void login(TestUser user) {
-    Allure.step("Открыть лендинг и авторизоваться", () ->
-        new LandingPage(page)
-            .open()
-            .clickLogin()
-            .fillLoginForm(user.username(), user.password())
-            .clickSignIn()
-            .checkThatUrl(MyTravelsPage.URL)
-    );
+    new LandingPage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(user.username(), user.password())
+        .clickSignIn()
+        .checkThatUrl(MyTravelsPage.URL);
   }
 }
