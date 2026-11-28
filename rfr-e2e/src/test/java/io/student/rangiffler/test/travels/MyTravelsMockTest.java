@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.travels;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
@@ -42,25 +41,19 @@ public class MyTravelsMockTest extends BaseUiTest {
   void shouldChangeFeedWhenTogglingFriends(@User TestUser user) {
     login(user);
 
-    Allure.step("Only my travels: 4 фото и 4 страны", () ->
-        new MyTravelsPage(page)
-            .checkThatPhotoCount(ONLY_MY_PHOTOS)
-            .checkThatCountriesVisited(ONLY_MY_COUNTRIES)
-    );
+    new MyTravelsPage(page)
+        .checkThatPhotoCount(ONLY_MY_PHOTOS)
+        .checkThatCountriesVisited(ONLY_MY_COUNTRIES);
 
-    Allure.step("With friends: 7 фото и 7 стран", () ->
-        new MyTravelsPage(page)
-            .clickWithFriends()
-            .checkThatPhotoCount(WITH_FRIENDS_PHOTOS)
-            .checkThatCountriesVisited(WITH_FRIENDS_COUNTRIES)
-    );
+    new MyTravelsPage(page)
+        .clickWithFriends()
+        .checkThatPhotoCount(WITH_FRIENDS_PHOTOS)
+        .checkThatCountriesVisited(WITH_FRIENDS_COUNTRIES);
 
-    Allure.step("Only my travels возвращает 4 фото и 4 страны", () ->
-        new MyTravelsPage(page)
-            .clickOnlyMyTravels()
-            .checkThatPhotoCount(ONLY_MY_PHOTOS)
-            .checkThatCountriesVisited(ONLY_MY_COUNTRIES)
-    );
+    new MyTravelsPage(page)
+        .clickOnlyMyTravels()
+        .checkThatPhotoCount(ONLY_MY_PHOTOS)
+        .checkThatCountriesVisited(ONLY_MY_COUNTRIES);
   }
 
   @Test
@@ -68,28 +61,22 @@ public class MyTravelsMockTest extends BaseUiTest {
   void shouldFilterFeedByCountry(@User TestUser user) {
     login(user);
 
-    Allure.step("До фильтра на ленте 4 фото, у Парижа виден like", () ->
-        new MyTravelsPage(page)
-            .checkThatPhotoCount(ONLY_MY_PHOTOS)
-            .photoCard(FILTER_DESCRIPTION)
-            .checkThatLikeVisible()
-    );
+    new MyTravelsPage(page)
+        .checkThatPhotoCount(ONLY_MY_PHOTOS)
+        .photoCard(FILTER_DESCRIPTION)
+        .checkThatLikeVisible();
 
-    Allure.step("France: чип фильтра и одна карточка Париж", () ->
-        new MyTravelsPage(page)
-            .clickCountriesVisited()
-            .selectCountry(FILTER_COUNTRY)
-            .checkThatCountryFilter(FILTER_COUNTRY)
-            .checkThatPhotoCount(1)
-            .photoCard(FILTER_DESCRIPTION)
-            .checkThatVisible()
-    );
+    new MyTravelsPage(page)
+        .clickCountriesVisited()
+        .selectCountry(FILTER_COUNTRY)
+        .checkThatCountryFilter(FILTER_COUNTRY)
+        .checkThatPhotoCount(1)
+        .photoCard(FILTER_DESCRIPTION)
+        .checkThatVisible();
 
-    Allure.step("Сброс фильтра возвращает 4 фото", () ->
-        new MyTravelsPage(page)
-            .clickResetCountryFilter(FILTER_COUNTRY)
-            .checkThatPhotoCount(ONLY_MY_PHOTOS)
-    );
+    new MyTravelsPage(page)
+        .clickResetCountryFilter(FILTER_COUNTRY)
+        .checkThatPhotoCount(ONLY_MY_PHOTOS);
   }
 
   @Test
@@ -97,35 +84,25 @@ public class MyTravelsMockTest extends BaseUiTest {
   void shouldShowPhotoActionsOnlyOnOwnPhotos(@User TestUser user) {
     login(user);
 
-    Allure.step("With friends показывает свои и чужие фото", () ->
-        new MyTravelsPage(page)
-            .clickWithFriends()
-            .checkThatPhotoCount(WITH_FRIENDS_PHOTOS)
-    );
+    MyTravelsPage travels = new MyTravelsPage(page)
+        .clickWithFriends()
+        .checkThatPhotoCount(WITH_FRIENDS_PHOTOS);
 
-    Allure.step("У своих фото есть Photo actions", () -> {
-      MyTravelsPage travels = new MyTravelsPage(page);
-      for (String description : OWN_DESCRIPTIONS) {
-        travels.photoCard(description).checkThatPhotoActionsVisible();
-      }
-    });
+    for (String description : OWN_DESCRIPTIONS) {
+      travels.photoCard(description).checkThatPhotoActionsVisible();
+    }
 
-    Allure.step("У фото друзей меню Photo actions нет", () -> {
-      MyTravelsPage travels = new MyTravelsPage(page);
-      for (String description : FRIEND_DESCRIPTIONS) {
-        travels.photoCard(description).checkThatPhotoActionsAbsent();
-      }
-    });
+    for (String description : FRIEND_DESCRIPTIONS) {
+      travels.photoCard(description).checkThatPhotoActionsAbsent();
+    }
   }
 
   private void login(TestUser user) {
-    Allure.step("Открыть лендинг и авторизоваться", () ->
-        new LandingPage(page)
-            .open()
-            .clickLogin()
-            .fillLoginForm(user.username(), user.password())
-            .clickSignIn()
-            .checkThatUrl(MyTravelsPage.URL)
-    );
+    new LandingPage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(user.username(), user.password())
+        .clickSignIn()
+        .checkThatUrl(MyTravelsPage.URL);
   }
 }

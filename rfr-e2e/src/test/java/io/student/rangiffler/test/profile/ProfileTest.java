@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.profile;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
@@ -31,15 +30,13 @@ public class ProfileTest extends BaseUiTest {
   void shouldPersistFirstNameAfterReload(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить только First Name и проверить после reload", () ->
-        new ProfilePage(page)
-            .open()
-            .fillFirstName(FIRST_NAME)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile(FIRST_NAME, "", DEFAULT_LOCATION)
-    );
+    new ProfilePage(page)
+        .open()
+        .fillFirstName(FIRST_NAME)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile(FIRST_NAME, "", DEFAULT_LOCATION);
   }
 
   @Test
@@ -47,15 +44,13 @@ public class ProfileTest extends BaseUiTest {
   void shouldPersistSurnameAfterReload(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить только Surname и проверить после reload", () ->
-        new ProfilePage(page)
-            .open()
-            .fillSurname(SURNAME)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile("", SURNAME, DEFAULT_LOCATION)
-    );
+    new ProfilePage(page)
+        .open()
+        .fillSurname(SURNAME)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile("", SURNAME, DEFAULT_LOCATION);
   }
 
   @Test
@@ -63,15 +58,13 @@ public class ProfileTest extends BaseUiTest {
   void shouldPersistLocationAfterReload(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить Location и проверить после reload", () ->
-        new ProfilePage(page)
-            .open()
-            .selectLocation(COUNTRY_CANADA)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile("", "", COUNTRY_CANADA)
-    );
+    new ProfilePage(page)
+        .open()
+        .selectLocation(COUNTRY_CANADA)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile("", "", COUNTRY_CANADA);
   }
 
   @Test
@@ -79,15 +72,13 @@ public class ProfileTest extends BaseUiTest {
   void shouldPersistAvatarAfterReload(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить только avatar и проверить после reload", () ->
-        new ProfilePage(page)
-            .open()
-            .uploadAvatar()
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatAvatarIsSaved()
-    );
+    new ProfilePage(page)
+        .open()
+        .uploadAvatar()
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatAvatarIsSaved();
   }
 
   @Test
@@ -95,26 +86,22 @@ public class ProfileTest extends BaseUiTest {
   void shouldResetToSavedProfileValues(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить профиль", () ->
-        new ProfilePage(page)
-            .open()
-            .fillFirstName(FIRST_NAME)
-            .fillSurname(SURNAME)
-            .selectLocation(COUNTRY_CANADA)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile(FIRST_NAME, SURNAME, COUNTRY_CANADA)
-    );
+    new ProfilePage(page)
+        .open()
+        .fillFirstName(FIRST_NAME)
+        .fillSurname(SURNAME)
+        .selectLocation(COUNTRY_CANADA)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile(FIRST_NAME, SURNAME, COUNTRY_CANADA);
 
-    Allure.step("Изменить поля и откатить Reset к сохранённым", () ->
-        new ProfilePage(page)
-            .fillFirstName(DRAFT_FIRST_NAME)
-            .fillSurname(DRAFT_SURNAME)
-            .selectLocation(COUNTRY_FRANCE)
-            .clickReset()
-            .checkThatProfile(FIRST_NAME, SURNAME, COUNTRY_CANADA)
-    );
+    new ProfilePage(page)
+        .fillFirstName(DRAFT_FIRST_NAME)
+        .fillSurname(DRAFT_SURNAME)
+        .selectLocation(COUNTRY_FRANCE)
+        .clickReset()
+        .checkThatProfile(FIRST_NAME, SURNAME, COUNTRY_CANADA);
   }
 
   @Test
@@ -122,34 +109,28 @@ public class ProfileTest extends BaseUiTest {
   void shouldChangeCountryDeterministically(@User TestUser user) {
     login(user);
 
-    Allure.step("Сохранить Location = Canada", () ->
-        new ProfilePage(page)
-            .open()
-            .selectLocation(COUNTRY_CANADA)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile("", "", COUNTRY_CANADA)
-    );
+    new ProfilePage(page)
+        .open()
+        .selectLocation(COUNTRY_CANADA)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile("", "", COUNTRY_CANADA);
 
-    Allure.step("Сменить Location на France и проверить после reload", () ->
-        new ProfilePage(page)
-            .selectLocation(COUNTRY_FRANCE)
-            .clickSave()
-            .checkThatProfileUpdated()
-            .reload()
-            .checkThatProfile("", "", COUNTRY_FRANCE)
-    );
+    new ProfilePage(page)
+        .selectLocation(COUNTRY_FRANCE)
+        .clickSave()
+        .checkThatProfileUpdated()
+        .reload()
+        .checkThatProfile("", "", COUNTRY_FRANCE);
   }
 
   private void login(TestUser user) {
-    Allure.step("Открыть лендинг и авторизоваться", () ->
-        new LandingPage(page)
-            .open()
-            .clickLogin()
-            .fillLoginForm(user.username(), user.password())
-            .clickSignIn()
-            .checkThatUrl(MyTravelsPage.URL)
-    );
+    new LandingPage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(user.username(), user.password())
+        .clickSignIn()
+        .checkThatUrl(MyTravelsPage.URL);
   }
 }

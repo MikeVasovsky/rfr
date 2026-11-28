@@ -50,12 +50,12 @@ description: >-
 
 16. Группы тестов — через JUnit `@Tag` (или мета-аннотацию с `@Tag`). Каждый конкретный UI-`*Test` помечай `@UiTest` (`@Tag("UI")`); `BaseUiTest` поднимает браузер/timeout и даёт `@Tag("ui")` для stand/фильтра. Не-UI заглушки — `@Tag("fake")`. Запуск: `-DincludeTags=ui` / `UI` или `.\allure-report.ps1 -Tag ui`. Допустимые теги — `rfr-e2e/README.md`; новый тег сначала в README и сюда.
 
-17. Каждый `@Test` — с `@DisplayName("…")` (человекочитаемое имя сценария для отчёта). Шаги проверок в тесте обязательно именовать через `Allure.step("…", () -> …)`: не оставлять голые цепочки `checkThat…` / assert без текста шага. Имя шага говорит, *что проверяем* (как в `LoginTest` / `ProfileTest`). Методы `checkThat…` на Page Object по-прежнему с `@Step` (п. 4).
+17. Каждый `@Test` — с `@DisplayName("…")` (человекочитаемое имя сценария для отчёта). Шаги Allure для UI даёт `@Step` на методах PO (п. 4): в тесте вызывай PO напрямую, **без** обёртки `Allure.step`, если она только дублирует текст `@Step`. `Allure.step` в UI-тесте — исключение: группировка нескольких разнородных действий без общего PO-метода, или проверки **без** PO (`assertEquals` и т.п. в fake/extension). Не плодить вложенность «Allure.step → тот же смысл @Step».
 
 ## Where code lives
 
 - Config: `rfr-e2e/.../config/TestConfig.java`
-- Domain enums: `rfr-e2e/.../domain/` (`Notification`, `PeopleAction`, `FriendStatus`)
+- Domain enums: `rfr-e2e/.../domain/` (`Notification`, `PeopleAction`, `FriendStatus`, `PhotoAction`)
 - Pages: `rfr-e2e/.../page/`
 - Components: `rfr-e2e/.../page/component/` (`HeaderComponent`, `CredentialsForm`, `Snackbar`, `PeopleTable` → `PeopleRow`)
 - Locator helpers: `rfr-e2e/.../utils/LocatorOptions.java`
