@@ -7,6 +7,7 @@ import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.MyTravelsPage;
 import io.student.rangiffler.page.ProfilePage;
+import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.test.BaseUiTest;
 import io.student.rangiffler.utils.RandomDataUtils;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Негативные UI-сценарии страницы {@code /profile}: валидация, read-only username, Reset, доступ без сессии.
  */
+@UiTest
 public class ProfileNegativeTest extends BaseUiTest {
 
   private static final String DEFAULT_LOCATION = "Russian Federation";
@@ -32,7 +34,7 @@ public class ProfileNegativeTest extends BaseUiTest {
         new ProfilePage(page)
             .open()
             .fillFirstName("a".repeat(51))
-            .clickSaveWithoutWaitingForUpdate()
+            .clickSave()
             .checkThatFirstNameError(FIRST_NAME_TOO_LONG_ERROR)
     );
   }
@@ -46,7 +48,7 @@ public class ProfileNegativeTest extends BaseUiTest {
         new ProfilePage(page)
             .open()
             .fillSurname("b".repeat(101))
-            .clickSaveWithoutWaitingForUpdate()
+            .clickSave()
             .checkThatSurnameError(SURNAME_TOO_LONG_ERROR)
     );
   }

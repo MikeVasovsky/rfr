@@ -5,16 +5,16 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
-import io.student.rangiffler.utils.GraphqlResponses;
+import io.student.rangiffler.domain.Notification;
+import io.student.rangiffler.page.component.PeopleTable;
+import io.student.rangiffler.page.component.Snackbar;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
-import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
-import static io.student.rangiffler.utils.LocatorOptions.exactLocatorText;
+import static io.student.rangiffler.utils.LocatorOptions.exactLabel;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
-import static io.student.rangiffler.utils.LocatorOptions.exactText;
 
 /**
- * Страница People ({@code /people}): вкладки Friends / Income / Outcome invitations и таблица пользователей.
+ * Страница People ({@code /people}): вкладки и таблица пользователей ({@link PeopleTable}).
  */
 public final class PeoplePage {
 
@@ -22,23 +22,43 @@ public final class PeoplePage {
 
   private final Page page;
   private final Locator friendsTab;
+  private final Locator allPeopleTab;
   private final Locator incomeInvitationsTab;
   private final Locator outcomeInvitationsTab;
-  private final Locator emptyUsersMessage;
-  private final Locator tableRows;
+  private final Locator searchPeopleInput;
+  private final Locator searchPeopleButton;
+  private final PeopleTable peopleTable;
+  private final Snackbar snackbar;
 
   public PeoplePage(Page page) {
     this.page = page;
     this.friendsTab = page.getByRole(AriaRole.TAB, exactRole("Friends"));
+    this.allPeopleTab = page.getByRole(AriaRole.TAB, exactRole("All People"));
     this.incomeInvitationsTab = page.getByRole(AriaRole.TAB, exactRole("Income invitations"));
     this.outcomeInvitationsTab = page.getByRole(AriaRole.TAB, exactRole("Outcome invitations"));
-    this.emptyUsersMessage = page.getByText("There are no users yet", exactText());
-    this.tableRows = page.getByRole(AriaRole.ROW);
+    this.searchPeopleInput = page.getByLabel("search people", exactLabel());
+    this.searchPeopleButton = page.getByRole(AriaRole.BUTTON, exactRole("search"));
+    this.peopleTable = new PeopleTable(page);
+    this.snackbar = new Snackbar(page);
+  }
+
+  public PeopleTable peopleTable() {
+    return peopleTable;
+  }
+
+  public PeopleTable table() {
+    return peopleTable;
   }
 
   @Step("Открыть страницу People")
   public PeoplePage open() {
-    GraphqlResponses.waitForSuccess(page, "GetFriends", () -> page.navigate(URL));
+    page.navigate(URL);
+    return this;
+  }
+
+  @Step("Открыть вкладку {tab}")
+  public PeoplePage openTab(PeopleTab tab) {
+    page.getByRole(AriaRole.TAB, exactRole(tab.title())).click();
     return this;
   }
 
@@ -48,74 +68,106 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Проверить уведомление на странице People: {notification}")
+  public PeoplePage checkThatNotification(Notification notification) {
+    snackbar.checkThatShown(notification);
+    return this;
+  }
+
   @Step("Открыть вкладку Friends")
   public PeoplePage clickFriendsTab() {
-    if ("true".equals(friendsTab.getAttribute("aria-selected"))) {
-      return this;
-    }
-    GraphqlResponses.waitForSuccess(page, "GetFriends", friendsTab::click);
+    friendsTab.click();
+    return this;
+  }
+
+  @Step("Открыть вкладку All People")
+  public PeoplePage clickAllPeopleTab() {
+    allPeopleTab.click();
     return this;
   }
 
   @Step("Открыть вкладку Income invitations")
   public PeoplePage clickIncomeInvitationsTab() {
-    GraphqlResponses.waitForSuccess(page, "GetInvitations", incomeInvitationsTab::click);
+    incomeInvitationsTab.click();
     return this;
   }
 
   @Step("Открыть вкладку Outcome invitations")
   public PeoplePage clickOutcomeInvitationsTab() {
-    GraphqlResponses.waitForSuccess(page, "GetOutcomeInvitations", outcomeInvitationsTab::click);
+    outcomeInvitationsTab.click();
+    return this;
+  }
+
+  @Step("Найти людей по запросу: {query}")
+  public PeoplePage searchPeople(String query) {
+    searchPeopleInput.fill(query);
+    searchPeopleButton.click();
+    return this;
+  }
+
+  @Step("Отправить заявку в друзья пользователю {username}")
+  public PeoplePage clickAddUser(String username) {
+    peopleTable.row(username).clickAdd();
+    return this;
+  }
+
+  @Step("Принять заявку от пользователя {username}")
+  public PeoplePage clickAcceptUser(String username) {
+    peopleTable.row(username).clickAccept();
+    return this;
+  }
+
+  @Step("Отклонить заявку от пользователя {username}")
+  public PeoplePage clickDeclineUser(String username) {
+    peopleTable.row(username).clickDecline();
+    return this;
+  }
+
+  @Step("Отменить исходящую заявку пользователю {username}")
+  public PeoplePage clickCancelOutcome(String username) {
+    peopleTable.row(username).clickCancel();
+    return this;
+  }
+
+  @Step("Удалить из друзей пользователя {username}")
+  public PeoplePage clickRemoveFriend(String username) {
+    peopleTable.row(username).clickRemove();
     return this;
   }
 
   @Step("Проверить, что в таблице {expectedCount} пользователей")
   public PeoplePage checkThatUsersCount(int expectedCount) {
-    assertThat(tableRows).hasCount(expectedCount + 1);
+    peopleTable.checkThatUsersCount(expectedCount);
     return this;
   }
 
   @Step("Проверить пустой список пользователей")
   public PeoplePage checkThatNoUsersYet() {
-    assertThat(emptyUsersMessage).isVisible();
+    peopleTable.checkThatNoUsersYet();
     return this;
   }
 
   @Step("Проверить, что пользователь {username} отсутствует в таблице")
   public PeoplePage checkThatUserAbsent(String username) {
-    assertThat(userRow(username)).hasCount(0);
+    peopleTable.checkThatUserAbsent(username);
     return this;
   }
 
   @Step("Проверить друга {username}: строка и кнопка Remove")
   public PeoplePage checkThatFriend(String username) {
-    Locator row = userRow(username);
-    assertThat(row).isVisible();
-    assertThat(row.getByRole(AriaRole.BUTTON, exactLocatorRole("Remove"))).isVisible();
+    peopleTable.row(username).checkThatFriend();
     return this;
   }
 
   @Step("Проверить входящее invitation {username}: строка и кнопки Accept / Decline")
   public PeoplePage checkThatIncomeInvitation(String username) {
-    Locator row = userRow(username);
-    assertThat(row).isVisible();
-    assertThat(row.getByRole(AriaRole.BUTTON, exactLocatorRole("Accept"))).isVisible();
-    assertThat(row.getByRole(AriaRole.BUTTON, exactLocatorRole("Decline"))).isVisible();
+    peopleTable.row(username).checkThatIncomeInvitation();
     return this;
   }
 
   @Step("Проверить исходящее invitation {username}: строка, Waiting... и Cancel")
   public PeoplePage checkThatOutcomeInvitation(String username) {
-    Locator row = userRow(username);
-    assertThat(row).isVisible();
-    assertThat(row.getByText("Waiting...", exactLocatorText())).isVisible();
-    assertThat(row.getByRole(AriaRole.BUTTON, exactLocatorRole("Cancel"))).isVisible();
+    peopleTable.row(username).checkThatOutcomeInvitation();
     return this;
-  }
-
-  private Locator userRow(String username) {
-    return page.getByRole(AriaRole.ROW)
-        .filter(new Locator.FilterOptions()
-            .setHas(page.getByText(username, exactText())));
   }
 }

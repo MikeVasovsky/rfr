@@ -91,6 +91,12 @@ def configureE2eSuite = { Test task ->
     task.systemProperty 'rfr.schemaCheck', System.getProperty('rfr.schemaCheck', 'false')
     task.systemProperty 'rfr.flywayLabel', System.getProperty('rfr.flywayLabel', 'false')
     task.systemProperty 'rfr.commit', System.getProperty('rfr.commit', shortCommit)
+    ['rfr.viewportWidth', 'rfr.viewportHeight'].each { key ->
+        def value = System.getProperty(key)
+        if (value) {
+            task.systemProperty key, value
+        }
+    }
 }
 
 tasks.named('test', Test).configure(configureE2eSuite)
@@ -105,6 +111,20 @@ tasks.named('e2e', Test).configure(configureE2eSuite)
 tasks.named('e2e', Test).configure {
     systemProperty 'rfr.schemaCheck', System.getProperty('rfr.schemaCheck', 'true')
     systemProperty 'rfr.flywayLabel', System.getProperty('rfr.flywayLabel', 'true')
+}
+
+tasks.register('showTrace', JavaExec) {
+    group = 'e2e'
+    description = 'Open a Playwright trace.zip in Trace Viewer. Pass -Ptrace=<path>'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    def trace = project.findProperty('trace')
+    doFirst {
+        if (trace == null || trace.toString().isBlank()) {
+            throw new GradleException('showTrace: pass -Ptrace=<path to trace.zip>')
+        }
+    }
+    args 'show-trace', (trace == null ? '' : trace.toString())
 }
 
 tasks.register('installPlaywright', JavaExec) {
