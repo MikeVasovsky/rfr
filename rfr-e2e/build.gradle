@@ -27,6 +27,7 @@ dependencies {
     testImplementation "io.qameta.allure:allure-jupiter"
     testImplementation "io.qameta.allure:allure-playwright"
     testImplementation "com.microsoft.playwright:playwright:$playwrightVersion"
+    testImplementation "tools.jackson.core:jackson-databind:3.1.5"
     testImplementation "net.datafaker:datafaker:2.4.4"
     testImplementation "mysql:mysql-connector-java:8.0.33"
     testImplementation "org.springframework:spring-jdbc:6.2.11"

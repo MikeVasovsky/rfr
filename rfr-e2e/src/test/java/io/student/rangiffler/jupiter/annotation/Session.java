@@ -11,9 +11,12 @@ import java.lang.annotation.Target;
 /**
  * Второй {@code BrowserContext} в UI-тесте: {@code GuestSession} без {@code @User}
  * или {@code UserSession} с {@code @User} (вход через UI в fixture).
+ * {@code useStubs = true} — в record сессии non-empty {@code Optional<GqlStubs>} на этот context.
  */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)
 @ExtendWith(SessionExtension.class)
 public @interface Session {
+
+  boolean useStubs() default false;
 }
