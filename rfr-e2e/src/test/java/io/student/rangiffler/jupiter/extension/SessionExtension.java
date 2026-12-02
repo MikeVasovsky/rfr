@@ -28,6 +28,7 @@ import java.lang.reflect.Parameter;
 /**
  * Dual UI-сессии: второй {@link BrowserContext} на том же {@link Browser}, что у {@link BaseUiTest}.
  * {@code @Session GuestSession} — без {@code @User}; {@code @Session @User UserSession} — с UI-login.
+ * {@code @Session(useStubs = true)} — non-empty {@code Optional<GqlStubs>} в record сессии (close в fixture).
  * Trace сессии стартует до входа и останавливается в {@link #afterTestExecution}.
  */
 public final class SessionExtension
@@ -89,13 +90,14 @@ public final class SessionExtension
 
   private static SessionFixture<?> fixture(ExtensionContext context, Parameter parameter, int index) {
     boolean annotated = parameter.isAnnotationPresent(User.class);
+    boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
     BrowserContext browser = browserContext(context, index);
     if (parameter.getType() == GuestSession.class && !annotated) {
-      return new GuestSessionFixture(browser);
+      return new GuestSessionFixture(browser, useStubs);
     }
     if (parameter.getType() == UserSession.class && annotated) {
       TestUser user = UserExtension.user(context, index);
-      return new UserSessionFixture(browser, user);
+      return new UserSessionFixture(browser, user, useStubs);
     }
     throw new ExtensionConfigurationException(
         "@Session expects GuestSession without @User or UserSession with @User, got "

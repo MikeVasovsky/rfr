@@ -79,6 +79,12 @@ public final class MyTravelsPage {
     return this;
   }
 
+  @Step("Проверить отсутствие фото с описанием {description}")
+  public MyTravelsPage checkThatPhotoAbsent(String description) {
+    assertThat(photoCards.filter(new Locator.FilterOptions().setHasText(description))).hasCount(0);
+    return this;
+  }
+
   @Step("Проверить уведомление на My Travels: {notification}")
   public MyTravelsPage checkThatNotification(Notification notification) {
     snackbar.checkThatShown(notification);

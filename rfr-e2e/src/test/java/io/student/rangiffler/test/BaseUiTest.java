@@ -6,16 +6,23 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import io.student.rangiffler.jupiter.extension.BrowserLifecycleExtension;
 import io.student.rangiffler.jupiter.extension.BrowserTimeoutExtension;
+import io.student.rangiffler.jupiter.extension.GqlStubsExtension;
 import io.student.rangiffler.jupiter.extension.user.UserExtension;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Базовый UI-тест: поля браузера и вкладки {@link Page}.
- * Lifecycle — {@link BrowserLifecycleExtension}; action-timeout — {@link BrowserTimeoutExtension}.
+ * Lifecycle — {@link BrowserLifecycleExtension}; action-timeout — {@link BrowserTimeoutExtension};
+ * GraphQL-стабы — {@link GqlStubsExtension}.
  */
 @Tag("ui")
-@ExtendWith({UserExtension.class, BrowserLifecycleExtension.class, BrowserTimeoutExtension.class})
+@ExtendWith({
+    UserExtension.class,
+    BrowserLifecycleExtension.class,
+    BrowserTimeoutExtension.class,
+    GqlStubsExtension.class
+})
 public abstract class BaseUiTest {
 
   protected Playwright playwright;

@@ -159,4 +159,16 @@ public final class PeoplePage {
     peopleTable.row(username).checkThatStatus(status);
     return this;
   }
+
+  @Step("Проверить лоадер пользователей")
+  public PeoplePage checkThatLoadingUsers() {
+    peopleTable.checkThatLoadingUsers();
+    return this;
+  }
+
+  @Step("Проверить, что лоадер пользователей скрыт")
+  public PeoplePage checkThatLoadingUsersHidden() {
+    peopleTable.checkThatLoadingUsersHidden();
+    return this;
+  }
 }
