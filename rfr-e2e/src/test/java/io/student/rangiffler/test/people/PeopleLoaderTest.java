@@ -4,7 +4,7 @@ import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.network.GqlStubs;
-import io.student.rangiffler.network.HoldOperation;
+import io.student.rangiffler.network.HeldOperation;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.MainPage;
 import io.student.rangiffler.page.PeoplePage;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Лоадер вкладки All People: GetPeople на паузе до проверки UI, затем {@link HoldOperation#release()}.
+ * Лоадер вкладки All People: GetPeople на паузе до проверки UI, затем {@link HeldOperation#release()}.
  */
 @UiTest
 public class PeopleLoaderTest extends BaseUiTest {
@@ -29,7 +29,7 @@ public class PeopleLoaderTest extends BaseUiTest {
 
     PeoplePage people = new MainPage(page).clickPeople();
 
-    HoldOperation getPeople = stubs.hold("GetPeople");
+    HeldOperation getPeople = stubs.hold("GetPeople");
     people.clickAllPeopleTab().checkThatLoadingUsers();
 
     getPeople.release();

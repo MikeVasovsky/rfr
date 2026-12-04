@@ -10,26 +10,32 @@ import java.util.function.Consumer;
 /**
  * Удержание GraphQL-запросов с заданным {@code operationName} до {@link #release()} ({@code Route.resume}).
  */
-public final class HoldOperation implements AutoCloseable {
+public final class HeldOperation implements GqlOperation, AutoCloseable {
 
   private final String operationName;
   private final AutoCloseable routeRegistration;
   private final List<Route> held = new ArrayList<>();
   private boolean open;
 
-  HoldOperation(BrowserContext context, String operationName) {
+  HeldOperation(BrowserContext context, String operationName) {
     this.operationName = operationName;
-    this.routeRegistration = context.route("**/graphql", this::handle);
+    this.routeRegistration = context.route("**/graphql", this::accept);
   }
 
-  private void handle(Route route) {
+  @Override
+  public void accept(Route route) {
+    boolean match = new GqlRequest(route.request()).matches(operationName);
     synchronized (held) {
-      if (!open && GqlResponse.of(route.request()).filter(gql -> gql.hasOperation(operationName)).isPresent()) {
+      if (!open && match) {
         held.add(route);
         return;
       }
     }
-    route.resume();
+    if (match) {
+      route.resume();
+    } else {
+      route.fallback();
+    }
   }
 
   public void release() {

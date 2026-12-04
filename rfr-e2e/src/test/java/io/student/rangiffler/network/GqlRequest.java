@@ -1,49 +1,39 @@
 package io.student.rangiffler.network;
 
 import com.microsoft.playwright.Request;
-import com.microsoft.playwright.Response;
 import tools.jackson.databind.ObjectMapper;
-
-import java.util.Optional;
 
 /**
  * Разбор GraphQL HTTP-запроса Playwright: матч по {@code operationName} из POST body.
  */
-final class GqlResponse {
+final class GqlRequest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
   private final String operationName;
 
-  private GqlResponse(String operationName) {
-    this.operationName = operationName;
+  GqlRequest(Request request) {
+    this.operationName = parseOperationName(request);
   }
 
-  static Optional<GqlResponse> of(Response response) {
-    return of(response.request());
+  boolean matches(String operation) {
+    return operationName != null && operationName.equals(operation);
   }
 
-  static Optional<GqlResponse> of(Request request) {
+  private static String parseOperationName(Request request) {
     if (!"POST".equalsIgnoreCase(request.method())
         || !request.url().contains("/graphql")) {
-      return Optional.empty();
+      return null;
     }
     String postData = request.postData();
     if (postData == null || postData.isBlank()) {
-      return Optional.empty();
+      return null;
     }
     try {
       String operationName = MAPPER.readTree(postData).path("operationName").asString();
-      if (operationName.isBlank()) {
-        return Optional.empty();
-      }
-      return Optional.of(new GqlResponse(operationName));
+      return operationName.isBlank() ? null : operationName;
     } catch (RuntimeException ignored) {
-      return Optional.empty();
+      return null;
     }
-  }
-
-  boolean hasOperation(String operationName) {
-    return this.operationName.equals(operationName);
   }
 }

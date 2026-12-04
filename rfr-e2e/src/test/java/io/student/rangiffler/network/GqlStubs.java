@@ -11,11 +11,11 @@ public interface GqlStubs extends AutoCloseable {
     return new BrowserGqlStubs(context);
   }
 
-  HoldOperation hold(String operationName);
+  HeldOperation hold(String operationName);
 
-  StubberOperation stub(String operationName, String resourcePath);
+  GqlStubs shouldReturnBody(String operationName, String resourcePath);
 
-  StubberOperation error(String operationName, String type, String text);
+  GqlStubs error(String operationName, GqlErrorType type, String text);
 
   @Override
   void close();

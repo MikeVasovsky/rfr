@@ -9,42 +9,43 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Полная подмена GraphQL-ответа для {@code operationName}: classpath JSON или error ({@code classification} + message).
+ * Полная подмена GraphQL-ответа для операции: classpath JSON или error ({@code classification} + message).
  */
-public final class StubberOperation implements AutoCloseable {
+public final class StubbedOperation implements GqlOperation, AutoCloseable {
 
   private final String operationName;
   private final String body;
   private final AutoCloseable routeRegistration;
 
-  StubberOperation(BrowserContext context, String operationName, String body) {
+  StubbedOperation(BrowserContext context, String operationName, String body) {
     this.operationName = operationName;
     this.body = body;
-    this.routeRegistration = context.route("**/graphql", this::handle);
+    this.routeRegistration = context.route("**/graphql", this::accept);
   }
 
-  static StubberOperation fromResource(BrowserContext context, String operationName, String resourcePath) {
-    return new StubberOperation(context, operationName, readResource(resourcePath));
+  static StubbedOperation fromResource(BrowserContext context, String operationName, String resourcePath) {
+    return new StubbedOperation(context, operationName, readResource(resourcePath));
   }
 
-  static StubberOperation graphqlError(BrowserContext context, String operationName, String type, String text) {
-    String escapedType = escapeJson(type);
+  static StubbedOperation graphqlError(BrowserContext context, String operationName, GqlErrorType type, String text) {
+    String escapedType = escapeJson(type.name());
     String escapedText = escapeJson(text);
     String body = """
         {"errors":[{"message":"%s","extensions":{"classification":"%s"}}]}
         """.formatted(escapedText, escapedType).trim();
-    return new StubberOperation(context, operationName, body);
+    return new StubbedOperation(context, operationName, body);
   }
 
-  private void handle(Route route) {
-    if (GqlResponse.of(route.request()).filter(gql -> gql.hasOperation(operationName)).isPresent()) {
+  @Override
+  public void accept(Route route) {
+    if (new GqlRequest(route.request()).matches(operationName)) {
       route.fulfill(new Route.FulfillOptions()
           .setStatus(200)
           .setContentType("application/json")
           .setBody(body));
       return;
     }
-    route.resume();
+    route.fallback();
   }
 
   @Override

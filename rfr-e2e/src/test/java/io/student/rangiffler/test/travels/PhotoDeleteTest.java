@@ -34,7 +34,7 @@ public class PhotoDeleteTest extends BaseUiTest {
     travels.photoCard(DELETED_PHOTO_DESCRIPTION).clickDelete();
     travels.checkThatNotification(Notification.PHOTO_DELETED);
 
-    stubs.stub("GetFeed", FEED_WITHOUT_AMSTERDAM);
+    stubs.shouldReturnBody("GetFeed", FEED_WITHOUT_AMSTERDAM);
     AwaitedGqlOperation.GET_FEED.await(page, travels::reload);
     travels.checkThatPhotoCount(ONLY_MY_PHOTOS - 1)
         .checkThatPhotoAbsent(DELETED_PHOTO_DESCRIPTION);
