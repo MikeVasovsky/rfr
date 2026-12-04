@@ -18,24 +18,24 @@ final class BrowserGqlStubs implements GqlStubs {
   }
 
   @Override
-  public HoldOperation hold(String operationName) {
-    HoldOperation hold = new HoldOperation(context, operationName);
+  public HeldOperation hold(String operationName) {
+    HeldOperation hold = new HeldOperation(context, operationName);
     stubs.add(hold);
     return hold;
   }
 
   @Override
-  public StubberOperation stub(String operationName, String resourcePath) {
-    StubberOperation stub = StubberOperation.fromResource(context, operationName, resourcePath);
+  public GqlStubs shouldReturnBody(String operationName, String resourcePath) {
+    StubbedOperation stub = StubbedOperation.fromResource(context, operationName, resourcePath);
     stubs.add(stub);
-    return stub;
+    return this;
   }
 
   @Override
-  public StubberOperation error(String operationName, String type, String text) {
-    StubberOperation stub = StubberOperation.graphqlError(context, operationName, type, text);
+  public GqlStubs error(String operationName, GqlErrorType type, String text) {
+    StubbedOperation stub = StubbedOperation.graphqlError(context, operationName, type, text);
     stubs.add(stub);
-    return stub;
+    return this;
   }
 
   @Override

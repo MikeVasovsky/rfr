@@ -31,7 +31,7 @@ description: >-
 7a. **PO только UI — без транспорта и бэка.** Page Object и `page/component` ничего не знают про HTTP/GraphQL/REST, URL API, тело запроса, `operationName`, статусы ответа и сеть.
    **Запрещено** в PO: `page.waitForResponse` / `waitForRequest`, `page.route` / `unroute`, разбор `response.request().postData()`, фильтры по `/graphql` и именам операций (`UpdateUser` и т.п.), прямые API-вызовы, ожидание бэка вместо UI.
    Синхронизацию после действия дают UI-сигналы: snackbar, текст ошибки, значение поля, disabled/enabled, появление/исчезновение элемента — через web-first assertions / auto-wait.
-   **В UI-тесте** (не в PO) допустимо ждать GraphQL через `network.AwaitedGqlOperation` (`GET_FEED.await(page, action)` или `new AwaitedGqlOperation("…").await(…)`) вокруг действия, которое триггерит запрос, затем вызывать `checkThat…` по UI. Тело запроса разбирает package-private `network.GqlResponse` (Jackson 3).
+   **В UI-тесте** (не в PO) допустимо ждать GraphQL через `network.AwaitedGqlOperation` (`GET_FEED.await(page, action)` или `new AwaitedGqlOperation("…").await(…)`) вокруг действия, которое триггерит запрос, затем вызывать `checkThat…` по UI. Тело запроса разбирает package-private `network.GqlRequest` (Jackson 3).
 
 8. Без `checkThatOpened`, `checkPageLoaded`, `isLoaded`, `waitUntilLoaded`: `click`/`fill` ждут элемент, web-first assertions ждут состояние. URL и видимость страницы проверяем, только когда переход и есть предмет теста.
 

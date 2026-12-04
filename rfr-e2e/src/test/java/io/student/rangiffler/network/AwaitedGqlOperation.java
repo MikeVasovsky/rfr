@@ -22,7 +22,7 @@ public final class AwaitedGqlOperation {
 
   public Response await(Page page, Runnable action) {
     return page.waitForResponse(
-        response -> GqlResponse.of(response).filter(gql -> gql.hasOperation(operationName)).isPresent(),
+        response -> new GqlRequest(response.request()).matches(operationName),
         action
     );
   }
