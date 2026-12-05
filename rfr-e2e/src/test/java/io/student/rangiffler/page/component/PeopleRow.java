@@ -3,11 +3,17 @@ package io.student.rangiffler.page.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.PeopleAction;
+import org.junit.jupiter.api.function.Executable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorText;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Строка таблицы People: проверки и действия по статусу friendship.
@@ -26,26 +32,17 @@ public final class PeopleRow {
     return this;
   }
 
-  @Step("Проверить друга: кнопка Remove")
-  public PeopleRow checkThatFriend() {
-    assertThat(root).isVisible();
-    assertThat(button(PeopleAction.REMOVE)).isVisible();
-    return this;
-  }
-
-  @Step("Проверить входящее invitation: Accept и Decline")
-  public PeopleRow checkThatIncomeInvitation() {
-    assertThat(root).isVisible();
-    assertThat(button(PeopleAction.ACCEPT)).isVisible();
-    assertThat(button(PeopleAction.DECLINE)).isVisible();
-    return this;
-  }
-
-  @Step("Проверить исходящее invitation: Waiting... и Cancel")
-  public PeopleRow checkThatOutcomeInvitation() {
-    assertThat(root).isVisible();
-    assertThat(root.getByText("Waiting...", exactLocatorText())).isVisible();
-    assertThat(button(PeopleAction.CANCEL)).isVisible();
+  @Step("Проверить статус friendship: {status}")
+  public PeopleRow checkThatStatus(FriendStatus status) {
+    List<Executable> checks = new ArrayList<>();
+    checks.add(() -> assertThat(root).isVisible());
+    for (PeopleAction action : status.actions()) {
+      checks.add(() -> assertThat(button(action)).isVisible());
+    }
+    if (status.waiting()) {
+      checks.add(() -> assertThat(root.getByText(status.waitingLabel(), exactLocatorText())).isVisible());
+    }
+    assertAll("Не совпал ожидаемый статус friendship в строке People: " + status, checks);
     return this;
   }
 

@@ -20,6 +20,8 @@ readonly: true
 - Class-level `@ExtendWith` (и meta с `@ExtendWith`) — только на классе или **static** поле; любое другое место (instance-field, метод, параметр) — **ошибка** по skill.
 - Extension должен быть безопасен для любого метода suite (класс / глобальная регистрация): без предусловия — no-op, без предположений «вызвали → ресурс нужен»; см. skill.
 - Программная регистрация (`@RegisterExtension` и аналоги) — только если нужен конструктор/builder; иначе `@ExtendWith` / meta / `junit-platform.properties` (в т.ч. autodetection ServiceLoader); см. skill.
+- Объект в плейсхолдере `@Step("{…}")` — осмысленный `toString()` со всем важным содержимым; иначе **ошибка** по skill (Allure `@Step` и `toString`).
+- В методе PO/UI с >1 assert — один `assertAll` (исключение: только `assertAll`/`Executable` из JUnit Assertions); иначе **ошибка** по skill.
 
 ## Порядок работы
 

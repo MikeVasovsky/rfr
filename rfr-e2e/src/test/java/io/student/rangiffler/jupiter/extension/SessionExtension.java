@@ -2,6 +2,7 @@ package io.student.rangiffler.jupiter.extension;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.Tracing;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.user.User;
@@ -13,6 +14,7 @@ import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
 import io.student.rangiffler.test.BaseUiTest;
+import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
 import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -20,13 +22,17 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
+import java.io.IOException;
 import java.lang.reflect.Parameter;
 
 /**
  * Dual UI-сессии: второй {@link BrowserContext} на том же {@link Browser}, что у {@link BaseUiTest}.
  * {@code @Session GuestSession} — без {@code @User}; {@code @Session @User UserSession} — с UI-login.
+ * {@code @Session(useStubs = true)} — non-empty {@code Optional<GqlStubs>} в record сессии (close в fixture).
+ * Trace сессии стартует до входа и останавливается в {@link #afterTestExecution}.
  */
-public final class SessionExtension implements BeforeTestExecutionCallback, ParameterResolver {
+public final class SessionExtension
+    implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
 
   private static final TestConfig CFG = TestConfig.getInstance();
   private static final ExtensionContext.Namespace NAMESPACE =
@@ -40,6 +46,24 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
         SessionFixture<?> fixture = fixture(context, parameters[index], index);
         context.getStore(NAMESPACE).put(key(index), fixture);
         fixture.create();
+      }
+    }
+  }
+
+  @Override
+  public void afterTestExecution(ExtensionContext context) throws IOException {
+    Parameter[] parameters = context.getRequiredTestMethod().getParameters();
+    for (int index = 0; index < parameters.length; index++) {
+      if (!parameters[index].isAnnotationPresent(Session.class)) {
+        continue;
+      }
+      Tracing tracing = context.getStore(NAMESPACE).remove(traceKey(index), Tracing.class);
+      if (tracing != null) {
+        BrowserTraceExtension.stop(
+            tracing,
+            "Playwright trace (session " + index + ")",
+            context
+        );
       }
     }
   }
@@ -66,13 +90,14 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
 
   private static SessionFixture<?> fixture(ExtensionContext context, Parameter parameter, int index) {
     boolean annotated = parameter.isAnnotationPresent(User.class);
-    BrowserContext browser = browserContext(context);
+    boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
+    BrowserContext browser = browserContext(context, index);
     if (parameter.getType() == GuestSession.class && !annotated) {
-      return new GuestSessionFixture(browser);
+      return new GuestSessionFixture(browser, useStubs);
     }
     if (parameter.getType() == UserSession.class && annotated) {
       TestUser user = UserExtension.user(context, index);
-      return new UserSessionFixture(browser, user);
+      return new UserSessionFixture(browser, user, useStubs);
     }
     throw new ExtensionConfigurationException(
         "@Session expects GuestSession without @User or UserSession with @User, got "
@@ -81,7 +106,7 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
     );
   }
 
-  private static BrowserContext browserContext(ExtensionContext context) {
+  private static BrowserContext browserContext(ExtensionContext context, int index) {
     Object instance = context.getRequiredTestInstance();
     if (!(instance instanceof BaseUiTest uiTest)) {
       throw new ExtensionConfigurationException("@Session requires a test that extends BaseUiTest");
@@ -95,10 +120,17 @@ public final class SessionExtension implements BeforeTestExecutionCallback, Para
             .setViewportSize(CFG.viewportWidth(), CFG.viewportHeight())
     );
     BrowserTimeoutExtension.apply(browserContext);
+    Tracing tracing = browserContext.tracing();
+    BrowserTraceExtension.start(tracing);
+    context.getStore(NAMESPACE).put(traceKey(index), tracing);
     return browserContext;
   }
 
   private static String key(int index) {
     return "session-" + index;
+  }
+
+  private static String traceKey(int index) {
+    return "trace-" + index;
   }
 }

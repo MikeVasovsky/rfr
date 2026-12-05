@@ -28,7 +28,7 @@ description: >-
 
 **Один @User — один параметр TestUser и один ключ Store с индексом параметра.** Связанные пользователи — внутри TestUser и дерева фикстур, не отдельными параметрами.
 
-**Браузерными ресурсами владеет @UsePlaywright.** Page и BrowserContext не создаются и не закрываются в тестах и extension'ах.
+**Браузерными ресурсами владеет BaseUiTest / SessionExtension.** Основной Page/BrowserContext — `BrowserLifecycleExtension` на `BaseUiTest`; второй контекст — `SessionExtension` + `SessionFixture` в Store (не создавать `newContext` в тестах). Трассировка сессии: стартует `SessionExtension` сразу после создания контекста и до UI-login; `Tracing` в Store по ключу `trace-<index>`; останавливает и прикладывает к Allure `SessionExtension.afterTestExecution`, а не `close()` фикстуры (Store закрывается после завершения теста в Allure); у зелёного теста trace-файл не сохраняется.
 
 **Слои.** В jupiter нет SQL и локаторов; в data нет JUnit, SQL только в data/db, db не зависит от data; в test нет локаторов и SQL.
 
@@ -41,6 +41,10 @@ description: >-
 **Extension безопасен для любого тестового метода.** Нельзя опираться на то, что extension зарегистрирован только над «своими» тестами с нужной аннотацией/параметром. Callback'и (`beforeEach` / `afterEach` / resolver и т.д.) обязаны быть no-op или иначе безопасны, когда метод без `@User` / `@StaticUser` / нужного параметра: без NPE, без лишних create/delete, без порчи Store и без предположения «раз меня вызвали — значит ресурс нужен». Код должен выдерживать регистрацию на тестовом **классе** и **глобально** через `junit-platform.properties` (включая autodetection ServiceLoader), когда Jupiter вызывает extension и для чужих методов suite. Ошибка ревью: ранний обязательный side-effect без проверки аннотации/параметра; жёсткая привязка к одному probe/UI-классу; падение на методе без предусловия.
 
 **Реализации `SuiteExtension` — только ServiceLoader.** `StandReadinessExtension`, `StandSchemaExtension`, `AllureEnvironmentExtension` и другие impl `SuiteExtension` регистрируются через `META-INF/services/org.junit.jupiter.api.extension.Extension` (при `junit.jupiter.extensions.autodetection.enabled=true`). Подключение через `@ExtendWith` / meta с `@ExtendWith` / `@RegisterExtension` на тестовом классе — **ошибка** ревью (ломает единый suite-порядок и обходит SPI). Проба: временный `@ExtendWith(StandReadinessExtension.class)` должен дать это замечание.
+
+**Allure `@Step` и `toString`.** Если объект (enum, record, class) подставляется в текст шага Allure через плейсхолдер `{name}` в `@Step("… {name} …")`, у типа обязан быть осмысленный `toString()`, который выводит **всё важное содержимое** для отчёта (не default `Enum.name()` / identity hash и не «пустой» toString). Примеры: `FriendStatus` — имя статуса, список кнопок (`PeopleAction`) и флаг/лейбл Waiting; `Notification` / `PeopleAction` / `PeopleTab` — UI-текст. Ошибка ревью: тип в `{…}` шага без override `toString` или toString без полей, по которым читают шаг в Allure.
+
+**Несколько assert → `assertAll`.** В методе PO / UI-теста с **более чем одной** проверкой (`PlaywrightAssertions.assertThat` и т.п.) все assert оборачиваются в один `org.junit.jupiter.api.Assertions.assertAll` с **заголовком-сообщением о сути ошибки** (какое бизнес-ожидание нарушено; не дублировать `@Step` без смысла). Это **исключение** из запрета JUnit Assertions в PO: разрешены только `assertAll` и `Executable` как обёртка; `assertEquals` / `assertTrue` / … по-прежнему ошибка. Один assert — без `assertAll`. Ошибка ревью: два и более подряд `assertThat` в одном методе без `assertAll`; `assertAll` без понятного business-сообщения.
 
 **Каждый вывод подтверждён** пробой в `jupiter/probe/user|pool/*` через оркестраторы `test/extension/user|pool/*` (EngineTestKit, exists() из db, цели Observed и Failing) или конкретной строкой кода; без найденной причины изменений не предлагать.
 
