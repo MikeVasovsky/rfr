@@ -75,6 +75,12 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Проверить уведомление на странице People: {text}")
+  public PeoplePage checkThatNotification(String text) {
+    snackbar.checkThatShown(text);
+    return this;
+  }
+
   @Step("Открыть вкладку Friends")
   public PeoplePage clickFriendsTab() {
     friendsTab.click();
