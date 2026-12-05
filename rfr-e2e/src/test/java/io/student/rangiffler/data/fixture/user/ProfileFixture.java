@@ -33,11 +33,20 @@ public final class ProfileFixture implements AutoCloseable {
   public static ProfileFixture createRelated() {
     TestUser user = RandomDataUtils.createUser();
     AuthAccount account = AuthAccount.create(user);
-    TestProfile profile = RandomDataUtils.createProfile();
-    Profile handle = Profile.create(user, profile);
-    return new ProfileFixture(handle, new TearDown()
-        .with(handle::delete)
-        .with(account::delete));
+    try {
+      TestProfile profile = RandomDataUtils.createProfile();
+      Profile handle = Profile.create(user, profile);
+      return new ProfileFixture(handle, new TearDown()
+          .with(handle::delete)
+          .with(account::delete));
+    } catch (RuntimeException | Error failure) {
+      try {
+        account.delete();
+      } catch (RuntimeException suppressed) {
+        failure.addSuppressed(suppressed);
+      }
+      throw failure;
+    }
   }
 
   public TestUser user() {
