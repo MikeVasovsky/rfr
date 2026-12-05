@@ -4,10 +4,15 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.domain.PhotoAction;
+import org.junit.jupiter.api.function.Executable;
+
+import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
+import static io.student.rangiffler.utils.LocatorOptions.exactLocatorText;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Карточка фото на My Travels: описание, like и меню своих фото внутри одного {@code article}.
@@ -29,6 +34,19 @@ public final class PhotoCard {
   @Step("Проверить кнопку like")
   public PhotoCard checkThatLikeVisible() {
     assertThat(likeButton()).isVisible();
+    return this;
+  }
+
+  @Step("Проверить число лайков: {likes}")
+  public PhotoCard checkThatLikes(int likes) {
+    String label = likes == 1 ? "1 like" : likes + " likes";
+    assertAll(
+        "Не совпало число лайков на карточке фото: expected=" + likes,
+        List.<Executable>of(
+            () -> assertThat(likeButton()).isVisible(),
+            () -> assertThat(root.getByText(label, exactLocatorText())).isVisible()
+        )
+    );
     return this;
   }
 

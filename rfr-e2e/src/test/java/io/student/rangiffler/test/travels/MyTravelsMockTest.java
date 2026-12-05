@@ -1,5 +1,6 @@
 package io.student.rangiffler.test.travels;
 
+import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
@@ -20,20 +21,19 @@ public class MyTravelsMockTest extends BaseUiTest {
   private static final int WITH_FRIENDS_PHOTOS = 7;
   private static final String ONLY_MY_COUNTRIES = "4 countries visited";
   private static final String WITH_FRIENDS_COUNTRIES = "7 countries visited";
-  private static final String FILTER_COUNTRY = "France";
-  private static final String FILTER_DESCRIPTION = "Париж!";
+  private static final String FILTER_COUNTRY = MockPhoto.PARIS.country();
 
   private static final String[] OWN_DESCRIPTIONS = {
-      "Амстердам!",
-      "Париж!",
-      "Петербург!",
-      "Нью-Йорк!"
+      MockPhoto.AMSTERDAM.description(),
+      MockPhoto.PARIS.description(),
+      MockPhoto.PETERSBURG.description(),
+      MockPhoto.NEW_YORK.description()
   };
 
   private static final String[] FRIEND_DESCRIPTIONS = {
-      "Старая Прага завораживает!",
-      "Мюнхен - мой любимый город!",
-      "Обожаю Таиланд!"
+      MockPhoto.PRAGUE.description(),
+      MockPhoto.MUNICH.description(),
+      MockPhoto.BANGKOK.description()
   };
 
   @Test
@@ -63,15 +63,15 @@ public class MyTravelsMockTest extends BaseUiTest {
 
     new MyTravelsPage(page)
         .checkThatPhotoCount(ONLY_MY_PHOTOS)
-        .photoCard(FILTER_DESCRIPTION)
-        .checkThatLikeVisible();
+        .photoCard(MockPhoto.PARIS.description())
+        .checkThatLikes(MockPhoto.PARIS.likes());
 
     new MyTravelsPage(page)
         .clickCountriesVisited()
         .selectCountry(FILTER_COUNTRY)
         .checkThatCountryFilter(FILTER_COUNTRY)
         .checkThatPhotoCount(1)
-        .photoCard(FILTER_DESCRIPTION)
+        .photoCard(MockPhoto.PARIS.description())
         .checkThatVisible();
 
     new MyTravelsPage(page)
