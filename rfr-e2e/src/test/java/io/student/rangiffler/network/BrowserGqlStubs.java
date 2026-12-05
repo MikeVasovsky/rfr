@@ -1,6 +1,7 @@
 package io.student.rangiffler.network;
 
 import com.microsoft.playwright.BrowserContext;
+import io.qameta.allure.Step;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,6 +29,14 @@ final class BrowserGqlStubs implements GqlStubs {
   public GqlStubs shouldReturnBody(String operationName, String resourcePath) {
     StubbedOperation stub = StubbedOperation.fromResource(context, operationName, resourcePath);
     stubs.add(stub);
+    return this;
+  }
+
+  @Override
+  @Step("Подменить в ответе GraphQL-операции {operationName} значение {path} на {value}")
+  public GqlStubs shouldPatchBody(String operationName, String path, Object value) {
+    PatchedOperation patch = new PatchedOperation(context, operationName, path, value);
+    stubs.add(patch);
     return this;
   }
 

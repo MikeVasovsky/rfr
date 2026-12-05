@@ -15,6 +15,8 @@ public interface GqlStubs extends AutoCloseable {
 
   GqlStubs shouldReturnBody(String operationName, String resourcePath);
 
+  GqlStubs shouldPatchBody(String operationName, String path, Object value);
+
   GqlStubs error(String operationName, GqlErrorType type, String text);
 
   @Override
