@@ -24,7 +24,10 @@ class FeedLikesPatchTest extends BaseUiTest {
   @Test
   @DisplayName("Подменённое число лайков видно только на своей карточке")
   void patchedLikesStayOnTheirCard(Page page, GqlStubs stubs, @User TestUser user) {
-    int likes = ThreadLocalRandom.current().nextInt(11, 9973);
+    int likes;
+    do {
+      likes = ThreadLocalRandom.current().nextInt(11, 9973);
+    } while (likes % 10 == 0);
     stubs.shouldPatchBody(
         "GetFeed",
         "$.data.feed.photos.edges[?(@.node.description == '" + MockPhoto.PARIS.description()

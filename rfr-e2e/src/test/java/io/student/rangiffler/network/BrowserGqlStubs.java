@@ -49,13 +49,24 @@ final class BrowserGqlStubs implements GqlStubs {
 
   @Override
   public void close() {
+    Exception first = null;
     for (AutoCloseable stub : stubs) {
       try {
         stub.close();
-      } catch (Exception ignored) {
-        // каждый стаб снимаем независимо
+      } catch (Exception e) {
+        if (first == null) {
+          first = e;
+        } else {
+          first.addSuppressed(e);
+        }
       }
     }
     stubs.clear();
+    if (first != null) {
+      if (first instanceof RuntimeException runtime) {
+        throw runtime;
+      }
+      throw new RuntimeException("Failed to close GraphQL stubs", first);
+    }
   }
 }

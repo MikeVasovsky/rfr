@@ -32,9 +32,10 @@ public final class PatchedOperation implements GqlOperation, AutoCloseable {
       route.fallback();
       return;
     }
-    Route.FulfillOptions patched;
+    APIResponse response = null;
     try {
-      patched = patched(route.fetch());
+      response = route.fetch();
+      route.fulfill(patched(response));
     } catch (RuntimeException failure) {
       route.abort();
       throw new IllegalStateException(
@@ -42,8 +43,11 @@ public final class PatchedOperation implements GqlOperation, AutoCloseable {
               + ", the request was aborted",
           failure
       );
+    } finally {
+      if (response != null) {
+        response.dispose();
+      }
     }
-    route.fulfill(patched);
   }
 
   private Route.FulfillOptions patched(APIResponse response) {
