@@ -72,15 +72,28 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
   @Override
   public void afterEach(ExtensionContext context) {
     Parameter[] parameters = context.getRequiredTestMethod().getParameters();
+    RuntimeException firstFailure = null;
     for (int index = 0; index < parameters.length; index++) {
       if (parameters[index].getAnnotation(User.class) == null) {
         continue;
       }
       UserFixture fixture = store(context).remove(key(index), UserFixture.class);
-      if (fixture != null) {
-        int parameterIndex = index;
-        Allure.step("Удалить пользователя из auth БД [param=" + parameterIndex + "]", fixture::close);
+      if (fixture == null) {
+        continue;
       }
+      int parameterIndex = index;
+      try {
+        Allure.step("Удалить пользователя из auth БД [param=" + parameterIndex + "]", fixture::close);
+      } catch (RuntimeException failure) {
+        if (firstFailure == null) {
+          firstFailure = failure;
+        } else {
+          firstFailure.addSuppressed(failure);
+        }
+      }
+    }
+    if (firstFailure != null) {
+      throw firstFailure;
     }
   }
 
