@@ -9,6 +9,7 @@ import com.microsoft.playwright.Response;
 public final class AwaitedGqlOperation {
 
   public static final AwaitedGqlOperation GET_FEED = new AwaitedGqlOperation("GetFeed");
+  public static final AwaitedGqlOperation GET_PEOPLE = new AwaitedGqlOperation("GetPeople");
 
   private final String operationName;
 

@@ -23,6 +23,10 @@ public final class MainPage {
     this.header = new HeaderComponent(page);
   }
 
+  public Page page() {
+    return page;
+  }
+
   @Step("Открыть People")
   public PeoplePage clickPeople() {
     page.getByRole(AriaRole.LINK, exactRole("People")).click();
