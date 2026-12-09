@@ -52,6 +52,8 @@ rfr/
 - БД: MySQL 8.4
 - E2E: JUnit 6, Playwright Java 1.63, Allure 3
 
+**Версии модулей:** одна минорная на PR при изменении кода (`rfr-api` / `rfr-auth` / `rfr-e2e` → `build.gradle`; `rfr-gql-client` → `package.json`). Подробности — README модуля и корневой `AGENTS.md`.
+
 # С чего начать?
 
 Мы подготовили для тебя полностью рабочий frontend, минимально работающий сервис auth, а также базовую реализацию rfr-api с mock контроллерами.

@@ -40,6 +40,10 @@ public enum MockPhoto {
     return likes;
   }
 
+  public String likesText() {
+    return likes == 1 ? "1 like" : likes + " likes";
+  }
+
   @Override
   public String toString() {
     return name() + "{description=" + description + ", likes=" + likes + ", own=" + own + "}";

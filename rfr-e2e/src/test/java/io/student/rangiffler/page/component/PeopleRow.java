@@ -46,6 +46,31 @@ public final class PeopleRow {
     return this;
   }
 
+  @Step("Проверить ARIA snapshot строки: {username} / {firstname} / {surname} / {location} / {status}")
+  public PeopleRow checkThatAriaSnapshot(
+      String username,
+      String firstname,
+      String surname,
+      String location,
+      FriendStatus status
+  ) {
+    return checkThatAriaSnapshot(username, firstname, surname, location, status.labels());
+  }
+
+  @Step("Проверить ARIA snapshot строки: {username} / {firstname} / {surname} / {location} / actions={actionLabels}")
+  public PeopleRow checkThatAriaSnapshot(
+      String username,
+      String firstname,
+      String surname,
+      String location,
+      List<String> actionLabels
+  ) {
+    assertThat(root).matchesAriaSnapshot(
+        ariaSnapshotTemplate(username, firstname, surname, location, actionLabels)
+    );
+    return this;
+  }
+
   @Step("Нажать Remove")
   public PeopleRow clickRemove() {
     button(PeopleAction.REMOVE).click();
@@ -78,5 +103,43 @@ public final class PeopleRow {
 
   private Locator button(PeopleAction action) {
     return root.getByRole(AriaRole.BUTTON, exactLocatorRole(action.title()));
+  }
+
+  private static String ariaSnapshotTemplate(
+      String username,
+      String firstname,
+      String surname,
+      String location,
+      List<String> actionLabels
+  ) {
+    String actionsCellName = String.join(" ", actionLabels);
+    String rowName = "%s %s %s %s %s".formatted(username, firstname, surname, location, actionsCellName);
+    StringBuilder actionsChildren = new StringBuilder();
+    int index = 0;
+    if (!actionLabels.isEmpty() && FriendStatus.WAITING_LABEL.equals(actionLabels.getFirst())) {
+      actionsChildren.append("\n    - text: ").append(FriendStatus.WAITING_LABEL);
+      index = 1;
+    }
+    for (; index < actionLabels.size(); index++) {
+      actionsChildren.append("\n    - button \"").append(actionLabels.get(index)).append('"');
+    }
+    return """
+        - row "%s":
+          - /children: deep-equal
+          - cell
+          - rowheader "%s"
+          - cell "%s"
+          - cell "%s"
+          - cell "%s"
+          - cell "%s":%s
+        """.formatted(
+        rowName,
+        username,
+        firstname,
+        surname,
+        location,
+        actionsCellName,
+        actionsChildren
+    );
   }
 }

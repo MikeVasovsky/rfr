@@ -166,6 +166,18 @@ public final class PeoplePage {
     return this;
   }
 
+  @Step("Проверить ARIA snapshot строки {username}: {status}")
+  public PeoplePage checkThatAriaSnapshot(
+      String username,
+      String firstname,
+      String surname,
+      String location,
+      FriendStatus status
+  ) {
+    peopleTable.row(username).checkThatAriaSnapshot(username, firstname, surname, location, status);
+    return this;
+  }
+
   @Step("Проверить лоадер пользователей")
   public PeoplePage checkThatLoadingUsers() {
     peopleTable.checkThatLoadingUsers();

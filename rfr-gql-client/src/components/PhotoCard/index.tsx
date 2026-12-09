@@ -38,6 +38,8 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
     const liked = photo.likes?.likes?.some((el) => el.user === user?.id) ?? false;
     const countryId = useId();
     const descriptionId = useId();
+    const menuId = useId();
+    const menuOpen = Boolean(menuAnchor);
 
     const {deletePhoto} = useDeletePhoto({
         onError: (e) => snackbar.showSnackBar(errorMessage(e, "Can not delete post"), "error"),
@@ -111,6 +113,9 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
                         <Tooltip title="Actions">
                             <IconButton
                                 aria-label="Photo actions"
+                                aria-haspopup="menu"
+                                aria-controls={menuId}
+                                aria-expanded={menuOpen}
                                 size="small"
                                 onClick={openMenu}
                                 sx={{
@@ -127,10 +132,11 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
                         </Tooltip>
                         <Menu
                             anchorEl={menuAnchor}
-                            open={Boolean(menuAnchor)}
+                            open={menuOpen}
                             onClose={closeMenu}
                             anchorOrigin={{vertical: "bottom", horizontal: "right"}}
                             transformOrigin={{vertical: "top", horizontal: "right"}}
+                            slotProps={{list: {id: menuId}}}
                         >
                             <MenuItem onClick={handleEdit}>
                                 <ListItemIcon><EditOutlinedIcon fontSize="small"/></ListItemIcon>
@@ -151,6 +157,7 @@ export const PhotoCard: FC<PhotoCardInterface> = ({photo, onEditClick}) => {
                 <Box sx={{display: "flex", alignItems: "center", mt: "auto"}}>
                     <IconButton
                         aria-label="like"
+                        aria-pressed={liked}
                         size="small"
                         onClick={handleLikePhoto}
                         sx={{color: liked ? "error.main" : "text.secondary", ml: -0.75}}

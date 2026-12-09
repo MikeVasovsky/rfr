@@ -48,6 +48,24 @@ public class FriendsTabTest extends BaseUiTest {
         .checkThatUserAbsent(outcome.username());
   }
 
+  @Test
+  @DisplayName("ARIA snapshot строки друга на Friends совпадает со строгим шаблоном")
+  void friendRowMatchesAriaSnapshot(@User(friends = 1) TestUser user) {
+    login(user);
+
+    TestUser friend = user.friends().getFirst();
+    new PeoplePage(page)
+        .open()
+        .clickFriendsTab()
+        .checkThatAriaSnapshot(
+            friend.username(),
+            friend.profile().firstname(),
+            friend.profile().surname(),
+            friend.profile().country(),
+            FriendStatus.FRIEND
+        );
+  }
+
   private void login(TestUser user) {
     new LandingPage(page)
         .open()

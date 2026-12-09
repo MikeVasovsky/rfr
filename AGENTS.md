@@ -23,6 +23,11 @@
    - Hook: `.cursor/hooks/compile-on-edit.py` (`postToolUse`)
 7. **RTK — только глобально.** Хук в `~/.cursor/hooks.json` (`rtk hook cursor`); в project `.cursor/hooks.json` RTK не дублировать.
    - Cursor rule: `.cursor/rules/06-rtk-global.mdc` (`alwaysApply: true`)
+8. **Версия модуля — одна минорная на PR.** При изменении **кода** модуля подними `MINOR` в его файле версии; в одном PR один минор на модуль. Только `*.md` bump не требует.
+   - Java-модули: `build.gradle` → `version = 'x.y.z'` (`rfr-api`, `rfr-auth`, `rfr-e2e`)
+   - Frontend: `rfr-gql-client/package.json` → `"version"`
+   - Cursor rule: `.cursor/rules/08-version-bump.mdc` (`alwaysApply: true`)
+   - Hook: `.cursor/hooks/version-bump.py` (`stop` в `.cursor/hooks.json`)
 
 ## Structure
 
@@ -187,4 +192,5 @@ CI e2e (MySQL `services` + стек + `runE2e`): `.github/workflows/ci.yml` (job
 - GraphQL-модели не редактировать вручную — менять `query.graphqls` и codegen.
 - Spring Boot 4 / Jackson 3: `tools.jackson.databind.*`, не legacy `com.fasterxml...` для нового кода.
 - При правках API сверяться с фронтом и схемой GraphQL — контракт уже зафиксирован клиентом.
+- Код модуля изменился → минорная версия модуля в том же PR (см. rule `08` и хук `version-bump`).
 - Дипломная цель: разбить монолитный api/БД на микросервисы + полноценные тесты; Niffler — образец сервисов.

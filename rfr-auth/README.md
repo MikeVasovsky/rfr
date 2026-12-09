@@ -14,6 +14,10 @@ Authorization Code + PKCE. `rfr-api` проверяет выданные access 
 - **Spring Data JPA**, **Flyway**, **MySQL 8.4** (схема `rangiffler-auth`)
 - **Thymeleaf** - страницы login / register / error
 
+## Версия модуля
+
+Версия задаётся в `build.gradle` (`version = 'x.y.z'`). **Одна минорная версия на PR:** при изменении кода модуля подними `MINOR` (в том же PR повторно не бампить). Правки только документации (`*.md`) bump не требуют. Проверка в агентских сессиях: хук `.cursor/hooks/version-bump.py` на событии `stop`.
+
 ## Структура модуля
 
 ```

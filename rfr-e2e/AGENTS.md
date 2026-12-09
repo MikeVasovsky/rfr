@@ -11,6 +11,10 @@
 
 `runE2e` всегда перезапускает suite (UP-TO-DATE отключён). Фильтры: `-DincludeTags` / `-DexcludeTags` — детали в `README.md`.
 
+## Версия
+
+Одна **минорная** версия на PR: при изменении кода модуля подними `MINOR` в `build.gradle` (`version = 'x.y.z'`). Повторно в том же PR не бампить. Только `*.md` bump не требует. Проверка: хук `.cursor/hooks/version-bump.py` (`stop`).
+
 ## Неочевидное
 
 - Page Objects — skill `page-object-tests` (`.cursor/skills/page-object-tests/SKILL.md`). В `checkThat…` с >1 Playwright-assert — один `Assertions.assertAll` (единственное разрешённое исключение JUnit Assertions в PO). Ожидание GraphQL — только в тесте: `network.AwaitedGqlOperation` (`GET_FEED.await(page, action)`), не в PO. Разбор тела запроса — package-private `network.GqlRequest` (Jackson 3). Стабы GraphQL основного context — ровно один параметр `network.GqlStubs` через `GqlStubsExtension` (Store + AutoCloseable; >1 параметра — ошибка конфигурации). `GqlStubs.hold(operationName)` → `HeldOperation` (паркует matching `/graphql` до `release()` → `Route.resume`; `close()` unroute/abort). `GqlStubs.shouldReturnBody(operationName, classpathResource)` → `StubbedOperation` (`Route.fulfill` JSON из resources; чужая операция — `fallback`). `GqlStubs.shouldPatchBody(operationName, jsonPath, value)` → `PatchedOperation` (`route.fetch` → Jayway JsonPath `set` → `fulfill` с исходными статусом/заголовками; путь без совпадений → `abort` + падение теста; чужая операция — `fallback`; зависимость `com.jayway.jsonpath:json-path`). `GqlStubs.error(operationName, GqlErrorType, text)` → тот же `StubbedOperation` с GraphQL `errors[].extensions.classification` + `message`. Контракт обработчика — `GqlOperation`. Стабы dual-сессии — только `session.stubs()` при `@Session(useStubs = true)`, не отдельным параметром. `data.MockPhoto` — карточки mock-ленты (description/likes/own); `PhotoCard.checkThatLikes(int)` строит текст `1 like` / `N likes` и проверяет кнопку like в `assertAll`.

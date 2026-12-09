@@ -62,6 +62,32 @@ public final class PhotoCard {
     return this;
   }
 
+  @Step("Проверить ARIA snapshot карточки: country={country}, description={description}, likes={likesText}, own={own}")
+  public PhotoCard checkThatAriaSnapshot(String country, String description, String likesText, boolean own) {
+    String expected = own
+        ? """
+            - article "%s %s":
+              - /children: deep-equal
+              - img "%s"
+              - text: %s
+              - button "Photo actions"
+              - paragraph: %s
+              - button "like"
+              - paragraph: %s
+            """.formatted(country, description, description, country, description, likesText)
+        : """
+            - article "%s %s":
+              - /children: deep-equal
+              - img "%s"
+              - text: %s
+              - paragraph: %s
+              - button "like"
+              - paragraph: %s
+            """.formatted(country, description, description, country, description, likesText);
+    assertThat(root).matchesAriaSnapshot(expected);
+    return this;
+  }
+
   @Step("Выбрать в Photo actions: {action}")
   public PhotoCard clickMenuAction(PhotoAction action) {
     photoActionsButton().click();

@@ -97,6 +97,26 @@ public class MyTravelsMockTest extends BaseUiTest {
     }
   }
 
+  @Test
+  @DisplayName("ARIA snapshot карточек mock-ленты совпадает со строгим шаблоном")
+  void cardMatchesAriaSnapshot(@User TestUser user) {
+    login(user);
+
+    MyTravelsPage travels = new MyTravelsPage(page)
+        .clickWithFriends()
+        .checkThatPhotoCount(WITH_FRIENDS_PHOTOS);
+
+    for (MockPhoto photo : MockPhoto.values()) {
+      travels.photoCard(photo.description())
+          .checkThatAriaSnapshot(
+              photo.country(),
+              photo.description(),
+              photo.likesText(),
+              photo.own()
+          );
+    }
+  }
+
   private void login(TestUser user) {
     new LandingPage(page)
         .open()

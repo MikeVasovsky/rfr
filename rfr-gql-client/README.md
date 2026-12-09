@@ -19,6 +19,10 @@
 - **react-svg-worldmap** - карта мира
 - **ESLint 10** (flat config, `eslint.config.js`), `typescript-eslint`
 
+## Версия модуля
+
+Версия задаётся в `package.json` (`"version": "x.y.z"`). **Одна минорная версия на PR:** при изменении кода модуля подними `MINOR` (в том же PR повторно не бампить). Правки только документации (`*.md`) bump не требуют. Проверка в агентских сессиях: хук `.cursor/hooks/version-bump.py` на событии `stop`.
+
 ## Структура проекта
 
 ```

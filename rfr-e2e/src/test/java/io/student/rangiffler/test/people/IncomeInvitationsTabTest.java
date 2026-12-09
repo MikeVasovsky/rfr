@@ -48,6 +48,24 @@ public class IncomeInvitationsTabTest extends BaseUiTest {
         .checkThatUserAbsent(outcome.username());
   }
 
+  @Test
+  @DisplayName("ARIA snapshot входящей заявки совпадает со строгим шаблоном")
+  void incomeRowMatchesAriaSnapshot(@User(incomeInvitations = 1) TestUser user) {
+    login(user);
+
+    TestUser income = user.incomeInvitations().getFirst();
+    new PeoplePage(page)
+        .open()
+        .clickIncomeInvitationsTab()
+        .checkThatAriaSnapshot(
+            income.username(),
+            income.profile().firstname(),
+            income.profile().surname(),
+            income.profile().country(),
+            FriendStatus.INVITATION_RECEIVED
+        );
+  }
+
   private void login(TestUser user) {
     new LandingPage(page)
         .open()

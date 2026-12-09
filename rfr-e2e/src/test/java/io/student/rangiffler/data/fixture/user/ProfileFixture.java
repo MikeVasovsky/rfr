@@ -15,10 +15,12 @@ import io.student.rangiffler.utils.RandomDataUtils;
 public final class ProfileFixture implements AutoCloseable {
 
   private final Profile apiProfile;
+  private final TestProfile testProfile;
   private final TearDown tearDown;
 
-  private ProfileFixture(Profile apiProfile, TearDown tearDown) {
+  private ProfileFixture(Profile apiProfile, TestProfile testProfile, TearDown tearDown) {
     this.apiProfile = apiProfile;
+    this.testProfile = testProfile;
     this.tearDown = tearDown;
   }
 
@@ -35,13 +37,13 @@ public final class ProfileFixture implements AutoCloseable {
     AuthAccount account = AuthAccount.create(user);
     TestProfile profile = RandomDataUtils.createProfile();
     Profile handle = Profile.create(user, profile);
-    return new ProfileFixture(handle, new TearDown()
+    return new ProfileFixture(handle, profile, new TearDown()
         .with(handle::delete)
         .with(account::delete));
   }
 
   public TestUser user() {
-    return apiProfile.user();
+    return apiProfile.user().withProfile(testProfile);
   }
 
   @Override

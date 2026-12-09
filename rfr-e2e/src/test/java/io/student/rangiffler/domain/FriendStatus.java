@@ -34,6 +34,13 @@ public enum FriendStatus {
     return waiting ? WAITING_LABEL : null;
   }
 
+  public List<String> labels() {
+    if (waiting) {
+      return List.of(WAITING_LABEL, actions.getFirst().title());
+    }
+    return actions.stream().map(PeopleAction::title).toList();
+  }
+
   @Override
   public String toString() {
     if (waiting) {

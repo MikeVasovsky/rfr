@@ -13,6 +13,12 @@
         "matcher": "Write|StrReplace",
         "timeout": 200
       }
+    ],
+    "stop": [
+      {
+        "command": "python3 .cursor/hooks/version-bump.py",
+        "loop_limit": 3
+      }
     ]
   }
 }
