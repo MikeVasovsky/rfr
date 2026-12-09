@@ -1,5 +1,6 @@
 package io.student.rangiffler.config;
 
+import java.nio.file.Path;
 import java.util.Locale;
 
 /**
@@ -19,6 +20,7 @@ public final class TestConfig {
   private static final String DEFAULT_JDBC_USER = "root";
   private static final String DEFAULT_JDBC_PASSWORD = "secret";
   private static final String DEFAULT_BROWSER = "chromium";
+  private static final String DEFAULT_SCREENSHOT_DIR = "src/test/resources/screenshots";
   private static final String DEFAULT_HEADLESS = "true";
   private static final String DEFAULT_VIEWPORT_WIDTH = "1280";
   private static final String DEFAULT_VIEWPORT_HEIGHT = "720";
@@ -65,6 +67,10 @@ public final class TestConfig {
 
   public String browser() {
     return value("browser", DEFAULT_BROWSER);
+  }
+
+  public Path screenshotDir() {
+    return Path.of(value("screenshotDir", DEFAULT_SCREENSHOT_DIR));
   }
 
   public boolean headless() {
