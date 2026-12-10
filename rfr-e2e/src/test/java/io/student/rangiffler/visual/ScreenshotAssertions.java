@@ -5,6 +5,7 @@ import com.github.romankh3.image.comparison.model.ImageComparisonResult;
 import com.github.romankh3.image.comparison.model.ImageComparisonState;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Optional;
@@ -35,10 +36,16 @@ public final class ScreenshotAssertions {
     BufferedImage actualImage = image(actual, "actual", name);
     ImageComparisonResult result = comparison(expectedImage, actualImage).compareImages();
     if (result.getImageComparisonState() != ImageComparisonState.MATCH) {
+      ScreenshotDiff diff = new ScreenshotDiff(
+          name,
+          png(result.getExpected()),
+          png(result.getActual()),
+          png(result.getResult()));
       throw new ScreenshotMismatchError(
           "Screenshot \"" + name + "\" does not match baseline in " + baselines
               + ": " + result.getImageComparisonState()
-              + " (differencePercent=" + result.getDifferencePercent() + ")");
+              + " (differencePercent=" + result.getDifferencePercent() + ")",
+          diff);
     }
   }
 
@@ -59,6 +66,18 @@ public final class ScreenshotAssertions {
     } catch (IOException failure) {
       throw new UncheckedIOException(
           "Screenshot " + role + " \"" + name + "\" was not decoded", failure);
+    }
+  }
+
+  private static byte[] png(BufferedImage image) {
+    try {
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      if (!ImageIO.write(image, "png", out)) {
+        throw new IllegalStateException("PNG writer is not available");
+      }
+      return out.toByteArray();
+    } catch (IOException failure) {
+      throw new UncheckedIOException("Screenshot image was not encoded as PNG", failure);
     }
   }
 }
