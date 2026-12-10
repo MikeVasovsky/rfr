@@ -115,10 +115,7 @@ public final class SessionExtension
     if (browser == null) {
       throw new ExtensionConfigurationException("Browser is not started before @Session");
     }
-    BrowserContext browserContext = browser.newContext(
-        new Browser.NewContextOptions()
-            .setViewportSize(CFG.viewportWidth(), CFG.viewportHeight())
-    );
+    BrowserContext browserContext = browser.newContext(BrowserOptions.contextOptions());
     BrowserTimeoutExtension.apply(browserContext);
     Tracing tracing = browserContext.tracing();
     BrowserTraceExtension.start(tracing);

@@ -34,10 +34,7 @@ public final class BrowserLifecycleExtension implements BeforeEachCallback, Afte
     Browser browser = browserType(playwright).launch(
         new BrowserType.LaunchOptions().setHeadless(CFG.headless())
     );
-    BrowserContext browserContext = browser.newContext(
-        new Browser.NewContextOptions()
-            .setViewportSize(CFG.viewportWidth(), CFG.viewportHeight())
-    );
+    BrowserContext browserContext = browser.newContext(BrowserOptions.contextOptions());
     Page page = browserContext.newPage();
     uiTest.bindBrowser(playwright, browser, browserContext, page);
   }

@@ -8,7 +8,8 @@ public final class ScreenshotMismatchError extends AssertionError {
   private final ScreenshotDiff diff;
 
   public ScreenshotMismatchError(String message) {
-    this(message, null);
+    super(message);
+    this.diff = null;
   }
 
   public ScreenshotMismatchError(String message, ScreenshotDiff diff) {
