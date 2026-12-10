@@ -21,6 +21,7 @@ public final class TestConfig {
   private static final String DEFAULT_JDBC_PASSWORD = "secret";
   private static final String DEFAULT_BROWSER = "chromium";
   private static final String DEFAULT_SCREENSHOT_DIR = "src/test/resources/screenshots";
+  private static final String DEFAULT_UPDATE_SCREENSHOTS = "false";
   private static final String DEFAULT_HEADLESS = "true";
   private static final String DEFAULT_VIEWPORT_WIDTH = "1280";
   private static final String DEFAULT_VIEWPORT_HEIGHT = "720";
@@ -71,6 +72,10 @@ public final class TestConfig {
 
   public Path screenshotDir() {
     return Path.of(value("screenshotDir", DEFAULT_SCREENSHOT_DIR));
+  }
+
+  public boolean updateScreenshots() {
+    return Boolean.parseBoolean(value("updateScreenshots", DEFAULT_UPDATE_SCREENSHOTS));
   }
 
   public boolean headless() {
