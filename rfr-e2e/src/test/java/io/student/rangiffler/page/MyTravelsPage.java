@@ -3,12 +3,15 @@ package io.student.rangiffler.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.page.component.HeaderComponent;
 import io.student.rangiffler.page.component.PhotoCard;
 import io.student.rangiffler.page.component.Snackbar;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
@@ -26,6 +29,7 @@ public final class MyTravelsPage {
   private final Snackbar snackbar;
   private final Locator travelsFilter;
   private final Locator photoCards;
+  private final Locator photoFeed;
   private final Locator countriesVisited;
 
   public MyTravelsPage(Page page) {
@@ -34,6 +38,7 @@ public final class MyTravelsPage {
     this.snackbar = new Snackbar(page);
     this.travelsFilter = page.getByRole(AriaRole.GROUP, exactRole("Travels filter"));
     this.photoCards = page.getByRole(AriaRole.ARTICLE);
+    this.photoFeed = page.getByTestId("photo-feed");
     this.countriesVisited = page.getByRole(AriaRole.BUTTON)
         .filter(new Locator.FilterOptions().setHasText("visited"));
   }
@@ -103,6 +108,18 @@ public final class MyTravelsPage {
     return new PhotoCard(card);
   }
 
+  @Step("Проверить скриншот ленты фото по эталону {name}")
+  public MyTravelsPage checkThatCardsScreenshot(String name) {
+    assertThat(photoFeed).isVisible();
+    assertThat(photoCards.first()).isVisible();
+    waitForImages(photoFeed);
+    byte[] actual = photoFeed.screenshot(new Locator.ScreenshotOptions()
+        .setAnimations(ScreenshotAnimations.DISABLED)
+        .setCaret(ScreenshotCaret.HIDE));
+    ScreenshotAssertions.current().assertMatches(name, actual);
+    return this;
+  }
+
   @Step("Проверить счётчик стран: {label}")
   public MyTravelsPage checkThatCountriesVisited(String label) {
     assertThat(countriesVisited).hasText(label);
@@ -139,5 +156,21 @@ public final class MyTravelsPage {
 
   private Locator countryFilterChip(String countryName) {
     return page.getByRole(AriaRole.BUTTON, exactRole("Country filter: " + countryName));
+  }
+
+  private static void waitForImages(Locator root) {
+    Locator images = root.locator("img");
+    assertThat(images.first()).isVisible();
+    images.evaluateAll("""
+        imgs => Promise.all(imgs.map(img => {
+          if (img.complete && img.naturalWidth > 0) {
+            return;
+          }
+          return new Promise((resolve, reject) => {
+            img.addEventListener('load', () => resolve(), { once: true });
+            img.addEventListener('error', () => reject(new Error('image failed to load')), { once: true });
+          });
+        }))
+        """);
   }
 }
