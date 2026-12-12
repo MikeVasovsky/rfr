@@ -1,5 +1,6 @@
 package io.student.rangiffler.test.travels;
 
+import com.microsoft.playwright.Page;
 import io.student.rangiffler.data.MockPhoto;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
@@ -67,7 +68,7 @@ public class MyTravelsMockTest extends BaseUiTest {
         .checkThatLikes(MockPhoto.PARIS.likes());
 
     new MyTravelsPage(page)
-        .clickCountriesVisited()
+        .clickVisitedCountries()
         .selectCountry(FILTER_COUNTRY)
         .checkThatCountryFilter(FILTER_COUNTRY)
         .checkThatPhotoCount(1)
@@ -115,6 +116,17 @@ public class MyTravelsMockTest extends BaseUiTest {
               photo.own()
           );
     }
+  }
+
+  @Test
+  @DisplayName("Список посещённых стран открывается как именованный диалог")
+  void visitedCountriesOpenAsNamedDialog(Page page, @User TestUser user) {
+    login(user);
+
+    new MyTravelsPage(page)
+        .checkThatPhotoCount(ONLY_MY_PHOTOS)
+        .clickVisitedCountries()
+        .checkThatCountriesAriaSnapshot(ONLY_MY_COUNTRIES);
   }
 
   private void login(TestUser user) {

@@ -1,10 +1,12 @@
 package io.student.rangiffler.test.people;
 
+import com.microsoft.playwright.Page;
 import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
 import io.student.rangiffler.page.MyTravelsPage;
+import io.student.rangiffler.page.PeopleTab;
 import io.student.rangiffler.page.PeoplePage;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.test.BaseUiTest;
@@ -64,6 +66,17 @@ public class IncomeInvitationsTabTest extends BaseUiTest {
             income.profile().country(),
             FriendStatus.INVITATION_RECEIVED
         );
+  }
+
+  @Test
+  @DisplayName("Вкладки People имеют имена, открытая вкладка Income invitations называет свою панель")
+  void tabsNameOpenPanel(Page page, @User TestUser user) {
+    login(user);
+
+    new PeoplePage(page)
+        .open()
+        .clickIncomeInvitationsTab()
+        .checkThatTabsAriaSnapshot(PeopleTab.INCOME_INVITATIONS);
   }
 
   private void login(TestUser user) {

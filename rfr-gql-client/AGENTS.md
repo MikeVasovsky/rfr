@@ -18,3 +18,5 @@ npm run dev
 - Новые GraphQL-вызовы — в `hooks/` (`operationName` стабилен для e2e), не размазывать `useQuery`/`useMutation` по страницам без нужды.
 - Сверять операции со схемой `rfr-api` (`query.graphqls`); mock feed/photo на бэке → UI «успех» ≠ персист.
 - Не плодить top-level каталоги под `src/` без явной нужды; стили/тема — в существующем MUI setup.
+- Тема: MUI берёт режим из `localStorage["mui-mode"]` (`defaultMode="light"`, `colorSchemeSelector: 'class'`), а не из `prefers-color-scheme`; e2e включает её `@Theme`.
+- a11y, на которые опираются e2e ARIA-тесты: вкладки People — `id="simple-tab-*"` (имя `tabpanel` через `aria-labelledby`); `ImageUpload` — блок ошибки `role="alert"` + `id` из `useId()`, у кнопки `aria-describedby` пока есть ошибка; `VisitedCountries` — popper `role="dialog"` + `aria-label="Photos per country"`, у кнопки `aria-haspopup="dialog"`. Менять только атрибуты, не логику.

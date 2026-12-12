@@ -9,13 +9,16 @@ import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.page.component.HeaderComponent;
+import io.student.rangiffler.page.component.PhotoDialog;
 import io.student.rangiffler.page.component.PhotoCard;
 import io.student.rangiffler.page.component.Snackbar;
+import io.student.rangiffler.utils.ImagesLoaded;
 import io.student.rangiffler.visual.ScreenshotAssertions;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLocatorRole;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Кабинет «My Travels» ({@code /my-travels}): лента фото, счётчик стран и фильтр по стране.
@@ -31,6 +34,8 @@ public final class MyTravelsPage {
   private final Locator photoCards;
   private final Locator photoFeed;
   private final Locator countriesVisited;
+  private final Locator visitedCountriesDialog;
+  private final Locator addPhotoButton;
 
   public MyTravelsPage(Page page) {
     this.page = page;
@@ -41,6 +46,8 @@ public final class MyTravelsPage {
     this.photoFeed = page.getByTestId("photo-feed");
     this.countriesVisited = page.getByRole(AriaRole.BUTTON)
         .filter(new Locator.FilterOptions().setHasText("visited"));
+    this.visitedCountriesDialog = page.getByRole(AriaRole.DIALOG, exactRole("Photos per country"));
+    this.addPhotoButton = page.getByRole(AriaRole.BUTTON, exactRole("Add photo"));
   }
 
   @Step("Открыть страницу My Travels")
@@ -127,17 +134,42 @@ public final class MyTravelsPage {
   }
 
   @Step("Открыть список посещённых стран")
-  public MyTravelsPage clickCountriesVisited() {
+  public MyTravelsPage clickVisitedCountries() {
     countriesVisited.click();
     return this;
   }
 
   @Step("Выбрать страну {countryName}")
   public MyTravelsPage selectCountry(String countryName) {
-    page.getByRole(AriaRole.TOOLTIP)
+    visitedCountriesDialog
         .getByRole(AriaRole.BUTTON, exactLocatorRole(countryName))
         .click();
     return this;
+  }
+
+  @Step("Проверить ARIA snapshot списка стран: кнопка {label}")
+  public MyTravelsPage checkThatCountriesAriaSnapshot(String label) {
+    assertAll(
+        "Список посещённых стран не открыт как именованный диалог для кнопки " + label,
+        () -> assertThat(countriesVisited).hasText(label),
+        () -> assertThat(countriesVisited).hasAttribute("aria-haspopup", "dialog"),
+        () -> assertThat(countriesVisited).hasAttribute("aria-expanded", "true"),
+        () -> assertThat(visitedCountriesDialog).matchesAriaSnapshot("""
+            - dialog "Photos per country":
+              - /children: deep-equal
+              - heading "Photos per country" [level=6]
+              - list:
+                - /children: contain
+                - listitem
+            """)
+    );
+    return this;
+  }
+
+  @Step("Открыть диалог Add photo")
+  public PhotoDialog clickAddPhoto() {
+    addPhotoButton.click();
+    return new PhotoDialog(page);
   }
 
   @Step("Проверить фильтр страны {countryName}")
@@ -159,18 +191,7 @@ public final class MyTravelsPage {
   }
 
   private static void waitForImages(Locator root) {
-    Locator images = root.locator("img");
-    assertThat(images.first()).isVisible();
-    images.evaluateAll("""
-        imgs => Promise.all(imgs.map(img => {
-          if (img.complete && img.naturalWidth > 0) {
-            return;
-          }
-          return new Promise((resolve, reject) => {
-            img.addEventListener('load', () => resolve(), { once: true });
-            img.addEventListener('error', () => reject(new Error('image failed to load')), { once: true });
-          });
-        }))
-        """);
+    assertThat(root.locator("img").first()).isVisible();
+    ImagesLoaded.await(root);
   }
 }

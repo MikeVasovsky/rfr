@@ -13,6 +13,7 @@ import io.student.rangiffler.page.component.Snackbar;
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactLabel;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Страница People ({@code /people}): вкладки и таблица пользователей ({@link PeopleTable}).
@@ -26,6 +27,7 @@ public final class PeoplePage {
   private final Locator allPeopleTab;
   private final Locator incomeInvitationsTab;
   private final Locator outcomeInvitationsTab;
+  private final Locator tabList;
   private final Locator searchPeopleInput;
   private final Locator searchPeopleButton;
   private final PeopleTable peopleTable;
@@ -37,6 +39,7 @@ public final class PeoplePage {
     this.allPeopleTab = page.getByRole(AriaRole.TAB, exactRole("All People"));
     this.incomeInvitationsTab = page.getByRole(AriaRole.TAB, exactRole("Income invitations"));
     this.outcomeInvitationsTab = page.getByRole(AriaRole.TAB, exactRole("Outcome invitations"));
+    this.tabList = page.getByRole(AriaRole.TABLIST, exactRole("People tabs"));
     this.searchPeopleInput = page.getByLabel("search people", exactLabel());
     this.searchPeopleButton = page.getByRole(AriaRole.BUTTON, exactRole("search"));
     this.peopleTable = new PeopleTable(page);
@@ -175,6 +178,24 @@ public final class PeoplePage {
       FriendStatus status
   ) {
     peopleTable.row(username).checkThatAriaSnapshot(username, firstname, surname, location, status);
+    return this;
+  }
+
+  @Step("Проверить ARIA snapshot вкладок People: выбрана {selected}")
+  public PeoplePage checkThatTabsAriaSnapshot(PeopleTab selected) {
+    StringBuilder tabs = new StringBuilder();
+    for (PeopleTab tab : PeopleTab.values()) {
+      tabs.append("\n  - tab \"").append(tab.title()).append('"');
+      if (tab == selected) {
+        tabs.append(" [selected]");
+      }
+    }
+    String expected = "- tablist \"People tabs\":\n  - /children: deep-equal" + tabs + "\n";
+    assertAll(
+        "Вкладки People или панель выбранной вкладки " + selected.title() + " без доступного имени",
+        () -> assertThat(tabList).matchesAriaSnapshot(expected),
+        () -> assertThat(page.getByRole(AriaRole.TABPANEL, exactRole(selected.title()))).isVisible()
+    );
     return this;
   }
 
