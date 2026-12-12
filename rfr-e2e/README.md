@@ -43,6 +43,7 @@ Windows: `.\gradlew.bat` вместо `./gradlew`. Нужны Docker Desktop и 
 | Пакет | Назначение |
 |-------|------------|
 | `network` | GraphQL для UI-тестов: `GqlStubs` (`hold` / `shouldReturnBody` / `shouldPatchBody` / `error`), `HeldOperation`, `StubbedOperation`, `PatchedOperation` (fetch + JsonPath patch), `AwaitedGqlOperation`, `GqlRequest` |
+| `jupiter` | JUnit-расширения и аннотации: `@User` / `@StaticUser`, `@Session`, `@UiTest`, `@Theme` (`ThemeExtension`: `mui-mode` в `localStorage` через `addInitScript` + `emulateMedia`; метод сильнее класса, внешний класс действует во `@Nested`, тема применяется и к контексту `@Session`; без аннотации тест светлый), `ScreenshotDiffExtension`, пробы EngineTestKit в `jupiter/probe/` |
 
 ## Рекомендуемый способ (очистка + прогон + отчёт)
 

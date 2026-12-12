@@ -25,9 +25,23 @@ public final class BrowserLifecycleExtension implements BeforeEachCallback, Afte
 
   @Override
   public void beforeEach(ExtensionContext context) {
+    ensureStarted(context);
+  }
+
+  /**
+   * Поднимает браузер {@link BaseUiTest}, если он ещё не запущен, и возвращает основной контекст.
+   * Идемпотентно: extension'ы, которым нужен контекст (например {@link ThemeExtension}), не зависят
+   * от порядка регистрации относительно этого callback'а (внешний класс {@code @Nested} регистрируется раньше).
+   *
+   * @return основной контекст или {@code null}, если тест не наследует {@link BaseUiTest}
+   */
+  static BrowserContext ensureStarted(ExtensionContext context) {
     Object instance = context.getTestInstance().orElse(null);
     if (!(instance instanceof BaseUiTest uiTest)) {
-      return;
+      return null;
+    }
+    if (uiTest.context() != null) {
+      return uiTest.context();
     }
     Playwright playwright = Playwright.create();
     playwright.selectors().setTestIdAttribute("data-test-id");
@@ -37,6 +51,7 @@ public final class BrowserLifecycleExtension implements BeforeEachCallback, Afte
     BrowserContext browserContext = browser.newContext(BrowserOptions.contextOptions());
     Page page = browserContext.newPage();
     uiTest.bindBrowser(playwright, browser, browserContext, page);
+    return browserContext;
   }
 
   @Override

@@ -117,6 +117,7 @@ public final class SessionExtension
     }
     BrowserContext browserContext = browser.newContext(BrowserOptions.contextOptions());
     BrowserTimeoutExtension.apply(browserContext);
+    ThemeExtension.mode(context).ifPresent(mode -> ThemeExtension.apply(browserContext, mode));
     Tracing tracing = browserContext.tracing();
     BrowserTraceExtension.start(tracing);
     context.getStore(NAMESPACE).put(traceKey(index), tracing);

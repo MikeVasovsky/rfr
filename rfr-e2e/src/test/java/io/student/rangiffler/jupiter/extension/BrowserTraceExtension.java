@@ -8,7 +8,6 @@ import io.student.rangiffler.test.BaseUiTest;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
-import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import java.io.IOException;
@@ -30,16 +29,9 @@ public final class BrowserTraceExtension implements BeforeEachCallback, AfterTes
 
   @Override
   public void beforeEach(ExtensionContext context) {
-    Object instance = context.getTestInstance().orElse(null);
-    if (!(instance instanceof BaseUiTest uiTest)) {
-      return;
-    }
-    BrowserContext browserContext = uiTest.context();
+    BrowserContext browserContext = BrowserLifecycleExtension.ensureStarted(context);
     if (browserContext == null) {
-      throw new ExtensionConfigurationException(
-          "BrowserContext is null in BrowserTraceExtension.beforeEach: "
-              + "BrowserLifecycleExtension must run first"
-      );
+      return;
     }
     start(browserContext.tracing());
     context.getStore(NAMESPACE).put(context.getUniqueId(), Boolean.TRUE);
