@@ -6,6 +6,7 @@ import com.microsoft.playwright.options.ScreenshotAnimations;
 import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
 import io.student.rangiffler.domain.PhotoAction;
+import io.student.rangiffler.utils.ImagesLoaded;
 import io.student.rangiffler.visual.ScreenshotAssertions;
 import org.junit.jupiter.api.function.Executable;
 
@@ -123,18 +124,7 @@ public final class PhotoCard {
   }
 
   private static void waitForImages(Locator root) {
-    Locator images = root.locator("img");
-    assertThat(images.first()).isVisible();
-    images.evaluateAll("""
-        imgs => Promise.all(imgs.map(img => {
-          if (img.complete && img.naturalWidth > 0) {
-            return;
-          }
-          return new Promise((resolve, reject) => {
-            img.addEventListener('load', () => resolve(), { once: true });
-            img.addEventListener('error', () => reject(new Error('image failed to load')), { once: true });
-          });
-        }))
-        """);
+    assertThat(root.locator("img").first()).isVisible();
+    ImagesLoaded.await(root);
   }
 }

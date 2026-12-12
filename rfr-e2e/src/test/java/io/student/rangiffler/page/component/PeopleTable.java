@@ -3,7 +3,11 @@ package io.student.rangiffler.page.component;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.ScreenshotAnimations;
+import com.microsoft.playwright.options.ScreenshotCaret;
 import io.qameta.allure.Step;
+import io.student.rangiffler.utils.ImagesLoaded;
+import io.student.rangiffler.visual.ScreenshotAssertions;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -24,12 +28,15 @@ public final class PeopleTable {
   private final Locator tableRows;
   private final Locator emptyUsersMessage;
   private final Locator loadingUsers;
+  private final Locator peopleList;
 
   public PeopleTable(Page page) {
     this.page = page;
     this.tableRows = page.getByTestId("people-row");
     this.emptyUsersMessage = page.getByText("There are no users yet", exactText());
     this.loadingUsers = page.getByRole(AriaRole.PROGRESSBAR, exactRole("Loading users"));
+    this.peopleList = page.getByRole(AriaRole.TABLE, exactRole("People"))
+        .or(page.getByRole(AriaRole.LIST, exactRole("People")));
   }
 
   @Step("Строка пользователя {username}")
@@ -84,6 +91,18 @@ public final class PeopleTable {
   @Step("Проверить, что лоадер пользователей скрыт")
   public PeopleTable checkThatLoadingUsersHidden() {
     assertThat(loadingUsers).isHidden();
+    return this;
+  }
+
+  @Step("Проверить скриншот таблицы People по эталону {name}")
+  public PeopleTable checkThatScreenshot(String name) {
+    assertThat(loadingUsers).isHidden();
+    assertThat(peopleList).isVisible();
+    ImagesLoaded.await(peopleList);
+    byte[] actual = peopleList.screenshot(new Locator.ScreenshotOptions()
+        .setAnimations(ScreenshotAnimations.DISABLED)
+        .setCaret(ScreenshotCaret.HIDE));
+    ScreenshotAssertions.current().assertMatches(name, actual);
     return this;
   }
 
