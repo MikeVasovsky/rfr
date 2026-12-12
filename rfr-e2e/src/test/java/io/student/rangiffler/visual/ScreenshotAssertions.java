@@ -38,12 +38,13 @@ public final class ScreenshotAssertions {
     if (expected.isEmpty()) {
       if (updateScreenshots) {
         baselines.write(name, actual);
-        throw new MissingBaselineException(
+        throw new BaselineWrittenException(
             "Baseline screenshot \"" + name + "\" was written to " + baselines
-                + "; re-run without -Drfr.updateScreenshots=true");
+                + "; review the PNG and re-run without -Drfr.updateScreenshots=true");
       }
       throw new MissingBaselineException(
-          "Baseline screenshot \"" + name + "\" is missing in " + baselines);
+          "Baseline screenshot \"" + name + "\" is missing in " + baselines
+              + "; run with -Drfr.updateScreenshots=true to write it");
     }
     BufferedImage expectedImage = image(expected.get(), "expected", name);
     BufferedImage actualImage = image(actual, "actual", name);
@@ -53,7 +54,7 @@ public final class ScreenshotAssertions {
     }
     if (updateScreenshots) {
       baselines.write(name, actual);
-      throw new BaselineUpdatedException(
+      throw new BaselineWrittenException(
           "Baseline screenshot \"" + name + "\" was updated in " + baselines
               + "; review the PNG and re-run without -Drfr.updateScreenshots=true");
     }

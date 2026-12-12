@@ -53,6 +53,13 @@ description: >-
 
 17. Каждый `@Test` — с `@DisplayName("…")` (человекочитаемое имя сценария для отчёта). Шаги Allure для UI даёт `@Step` на методах PO (п. 4): в тесте вызывай PO напрямую, **без** обёртки `Allure.step`, если она только дублирует текст `@Step`. `Allure.step` в UI-тесте — исключение: группировка нескольких разнородных действий без общего PO-метода, или проверки **без** PO (`assertEquals` и т.п. в fake/extension). Не плодить вложенность «Allure.step → тот же смысл @Step».
 
+18. Скриншотные проверки — только в PO/компоненте методом `checkThatScreenshot(name)` / `checkThat…Screenshot(name)` с `@Step` и `{name}` в тексте; тест передаёт имя эталона, PO не хранит его.
+   - Перед снимком ждём состояние страницы web-first: индикатор загрузки скрыт, `<img>` загружены (`evaluateAll` + `Promise`), число элементов — `hasCount`. Без `waitForTimeout`.
+   - Снимок: `ScreenshotAnimations.DISABLED` + `ScreenshotCaret.HIDE`, целевой элемент через `getByTestId` / роль (например `photo-feed`), не вся страница без нужды.
+   - Сравнение — только `visual.ScreenshotAssertions.current().assertMatches(name, bytes)`; свои сравнения пикселей и `Assertions.*` запрещены.
+   - Имя эталона — kebab-case, при тематических тестах заканчивается темой: `travels-card-paris-light`, `people-friends-dark`. Эталоны лежат в `src/test/resources/screenshots/<os>/<browser>/`; новые снимаются с `-Drfr.updateScreenshots=true` (тест абортится `BaselineWrittenException`), PNG открыть глазами и коммитить отдельным коммитом.
+   - Данные кадра должны быть детерминированы: для списков с живыми данными подменять GraphQL через `GqlStubs.shouldReturnBody`, иначе кадр не совпадёт между прогонами.
+
 ## Where code lives
 
 - Config: `rfr-e2e/.../config/TestConfig.java`

@@ -3,7 +3,7 @@ package io.student.rangiffler.visual;
 import org.opentest4j.TestAbortedException;
 
 /**
- * Abort скриншотного теста, когда эталона ещё нет (например, его только записали).
+ * Abort скриншотного теста, когда эталона нет, а запись не включена ({@code -Drfr.updateScreenshots=true}).
  */
 public final class MissingBaselineException extends TestAbortedException {
 
