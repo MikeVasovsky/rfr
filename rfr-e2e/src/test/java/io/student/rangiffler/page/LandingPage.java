@@ -8,7 +8,6 @@ import io.student.rangiffler.config.TestConfig;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Лендинг фронта ({@code /}): старт сценария — переход к регистрации или OAuth-логину.
@@ -47,11 +46,8 @@ public final class LandingPage {
 
   @Step("Проверить, что гостю доступны вход и регистрация")
   public LandingPage checkThatLoginAvailable() {
-    assertAll(
-        "Гостю на лендинге недоступны Login и/или Register",
-        () -> assertThat(loginButton).isVisible(),
-        () -> assertThat(registerLink).isVisible()
-    );
+    assertThat(loginButton).isVisible();
+    assertThat(registerLink).isVisible();
     return this;
   }
 

@@ -1,5 +1,6 @@
 package io.student.rangiffler.test.auth;
 
+import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
@@ -16,10 +17,12 @@ public class LoginTest extends AuthUiTest {
   @Test
   @DisplayName("Пользователь из БД может авторизоваться")
   void shouldAuthorizeExistingUser(@User TestUser user) {
-    openLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
-        .checkThatUrl(MyTravelsPage.URL)
-        .checkThatUserIsAuthorized();
+    Allure.step("Войти и проверить авторизацию", () ->
+        openLogin()
+            .fillLoginForm(user.username(), user.password())
+            .clickSignIn()
+            .checkThatUrl(MyTravelsPage.URL)
+            .checkThatUserIsAuthorized()
+    );
   }
 }

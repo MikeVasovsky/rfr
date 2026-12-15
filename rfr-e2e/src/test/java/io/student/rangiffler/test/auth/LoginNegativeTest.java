@@ -1,5 +1,6 @@
 package io.student.rangiffler.test.auth;
 
+import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
@@ -21,10 +22,12 @@ public class LoginNegativeTest extends AuthUiTest {
   @Test
   @DisplayName("Неверный пароль показывает Bad credentials")
   void shouldShowBadCredentialsWhenPasswordWrong(@User TestUser user) {
-    openLogin()
-        .fillLoginForm(user.username(), WRONG_PASSWORD)
-        .clickSignInExpectingError()
-        .checkThatError(BAD_CREDENTIALS);
+    Allure.step("Войти с неверным паролем и проверить ошибку", () ->
+        openLogin()
+            .fillLoginForm(user.username(), WRONG_PASSWORD)
+            .clickSignInExpectingError()
+            .checkThatError(BAD_CREDENTIALS)
+    );
   }
 
   @Test
@@ -32,9 +35,11 @@ public class LoginNegativeTest extends AuthUiTest {
   void shouldShowBadCredentialsWhenUserUnknown() {
     TestUser unknown = RandomDataUtils.createUser();
 
-    openLogin()
-        .fillLoginForm(unknown.username(), unknown.password())
-        .clickSignInExpectingError()
-        .checkThatError(BAD_CREDENTIALS);
+    Allure.step("Войти несуществующим пользователем и проверить ошибку", () ->
+        openLogin()
+            .fillLoginForm(unknown.username(), unknown.password())
+            .clickSignInExpectingError()
+            .checkThatError(BAD_CREDENTIALS)
+    );
   }
 }

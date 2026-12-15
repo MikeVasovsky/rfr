@@ -17,7 +17,6 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static io.student.rangiffler.utils.LocatorOptions.exactLabel;
 import static io.student.rangiffler.utils.LocatorOptions.exactRole;
 import static io.student.rangiffler.utils.LocatorOptions.exactText;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 /**
  * Страница профиля ({@code /profile}): заполнение firstname/surname/location/avatar и сохранение.
@@ -127,12 +126,9 @@ public final class ProfilePage {
 
   @Step("Проверить профиль: {firstname} / {surname} / {country}")
   public ProfilePage checkThatProfile(String firstname, String surname, String country) {
-    assertAll(
-        "Поля профиля не совпали с ожидаемыми: " + firstname + " / " + surname + " / " + country,
-        () -> assertThat(firstNameInput).hasValue(firstname),
-        () -> assertThat(surnameInput).hasValue(surname),
-        () -> assertThat(locationCombobox).containsText(country)
-    );
+    assertThat(firstNameInput).hasValue(firstname);
+    assertThat(surnameInput).hasValue(surname);
+    assertThat(locationCombobox).containsText(country);
     return this;
   }
 
@@ -150,21 +146,15 @@ public final class ProfilePage {
 
   @Step("Проверить Username (disabled): {username}")
   public ProfilePage checkThatUsername(String username) {
-    assertAll(
-        "Username профиля не равен ожидаемому или не disabled: " + username,
-        () -> assertThat(usernameInput).isDisabled(),
-        () -> assertThat(usernameInput).hasValue(username)
-    );
+    assertThat(usernameInput).isDisabled();
+    assertThat(usernameInput).hasValue(username);
     return this;
   }
 
   @Step("Проверить, что аватар сохранён (data:im…)")
   public ProfilePage checkThatAvatarIsSaved() {
-    assertAll(
-        "Аватар профиля не сохранён как data URL (ожидался src data:im…)",
-        () -> assertThat(avatarImage).isVisible(),
-        () -> assertThat(avatarImage).hasAttribute("src", Pattern.compile("^data:im.*"))
-    );
+    assertThat(avatarImage).isVisible();
+    assertThat(avatarImage).hasAttribute("src", Pattern.compile("^data:im.*"));
     return this;
   }
 

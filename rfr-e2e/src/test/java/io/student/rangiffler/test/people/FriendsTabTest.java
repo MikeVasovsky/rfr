@@ -1,6 +1,6 @@
 package io.student.rangiffler.test.people;
 
-import io.student.rangiffler.domain.FriendStatus;
+import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
@@ -22,10 +22,12 @@ public class FriendsTabTest extends BaseUiTest {
   void shouldShowEmptyFriends(@User TestUser user) {
     login(user);
 
-    new PeoplePage(page)
-        .open()
-        .clickFriendsTab()
-        .checkThatNoUsersYet();
+    Allure.step("На Friends нет пользователей", () ->
+        new PeoplePage(page)
+            .open()
+            .clickFriendsTab()
+            .checkThatNoUsersYet()
+    );
   }
 
   @Test
@@ -39,21 +41,25 @@ public class FriendsTabTest extends BaseUiTest {
     TestUser income = user.incomeInvitations().get(0);
     TestUser outcome = user.outcomeInvitations().get(0);
 
-    new PeoplePage(page)
-        .open()
-        .clickFriendsTab()
-        .checkThatUsersCount(1)
-        .checkThatStatus(friend.username(), FriendStatus.FRIEND)
-        .checkThatUserAbsent(income.username())
-        .checkThatUserAbsent(outcome.username());
+    Allure.step("Friends: друг с Remove, invitations отсутствуют", () ->
+        new PeoplePage(page)
+            .open()
+            .clickFriendsTab()
+            .checkThatUsersCount(1)
+            .checkThatFriend(friend.username())
+            .checkThatUserAbsent(income.username())
+            .checkThatUserAbsent(outcome.username())
+    );
   }
 
   private void login(TestUser user) {
-    new LandingPage(page)
-        .open()
-        .clickLogin()
-        .fillLoginForm(user.username(), user.password())
-        .clickSignIn()
-        .checkThatUrl(MyTravelsPage.URL);
+    Allure.step("Открыть лендинг и авторизоваться", () ->
+        new LandingPage(page)
+            .open()
+            .clickLogin()
+            .fillLoginForm(user.username(), user.password())
+            .clickSignIn()
+            .checkThatUrl(MyTravelsPage.URL)
+    );
   }
 }

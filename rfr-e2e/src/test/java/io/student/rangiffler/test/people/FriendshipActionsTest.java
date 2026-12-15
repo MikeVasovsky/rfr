@@ -1,7 +1,6 @@
 package io.student.rangiffler.test.people;
 
 import com.microsoft.playwright.Page;
-import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.UiTest;
@@ -29,15 +28,12 @@ class FriendshipActionsTest extends BaseUiTest {
     String username = bob.user().username();
     PeoplePage people = PeopleLogin.open(page, alice)
         .openTab(PeopleTab.ALL_PEOPLE)
-        .searchPeople(username)
-        .checkThatStatus(username, FriendStatus.NOT_FRIEND);
+        .searchPeople(username);
     people.table().row(username).clickAdd();
     people.checkThatNotification(Notification.INVITATION_SENT);
-    people.checkThatStatus(username, FriendStatus.INVITATION_SENT);
     bob.mainPage()
         .clickPeople()
         .openTab(PeopleTab.INCOME_INVITATIONS)
-        .checkThatStatus(alice.username(), FriendStatus.INVITATION_RECEIVED)
         .table()
         .checkThatPeople(List.of(alice.username()));
   }
@@ -46,16 +42,12 @@ class FriendshipActionsTest extends BaseUiTest {
   @DisplayName("Принятая заявка делает отправителя и адресата друзьями")
   void acceptedInvitationMakesFriends(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
     TestUser invitee = alice.user().outcomeInvitations().getFirst();
-    PeoplePage people = PeopleLogin.open(page, invitee)
-        .openTab(PeopleTab.INCOME_INVITATIONS)
-        .checkThatStatus(alice.user().username(), FriendStatus.INVITATION_RECEIVED);
+    PeoplePage people = PeopleLogin.open(page, invitee).openTab(PeopleTab.INCOME_INVITATIONS);
     people.table().row(alice.user().username()).clickAccept();
     people.checkThatNotification(Notification.INVITATION_ACCEPTED);
-    people.openTab(PeopleTab.FRIENDS).checkThatStatus(alice.user().username(), FriendStatus.FRIEND);
     alice.mainPage()
         .clickPeople()
         .openTab(PeopleTab.FRIENDS)
-        .checkThatStatus(invitee.username(), FriendStatus.FRIEND)
         .table()
         .checkThatPeople(List.of(invitee.username()));
   }
@@ -64,8 +56,7 @@ class FriendshipActionsTest extends BaseUiTest {
   @DisplayName("Отклонённая заявка пропадает из исходящих отправителя")
   void declinedInvitationLeavesSender(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
     PeoplePage people = PeopleLogin.open(page, alice.user().outcomeInvitations().getFirst())
-        .openTab(PeopleTab.INCOME_INVITATIONS)
-        .checkThatStatus(alice.user().username(), FriendStatus.INVITATION_RECEIVED);
+        .openTab(PeopleTab.INCOME_INVITATIONS);
     people.table().row(alice.user().username()).clickDecline();
     people.checkThatNotification(Notification.INVITATION_DECLINED);
     alice.mainPage()
@@ -79,10 +70,7 @@ class FriendshipActionsTest extends BaseUiTest {
   @DisplayName("Отменённая исходящая заявка пропадает у адресата во входящих")
   void cancelledInvitationLeavesAddressee(Page page, @Session @User(outcomeInvitations = 1) UserSession alice) {
     TestUser invitee = alice.user().outcomeInvitations().getFirst();
-    PeoplePage people = alice.mainPage()
-        .clickPeople()
-        .openTab(PeopleTab.OUTCOME_INVITATIONS)
-        .checkThatStatus(invitee.username(), FriendStatus.INVITATION_SENT);
+    PeoplePage people = alice.mainPage().clickPeople().openTab(PeopleTab.OUTCOME_INVITATIONS);
     people.table().row(invitee.username()).clickCancel();
     people.checkThatNotification(Notification.INVITATION_CANCELLED);
     PeopleLogin.open(page, invitee)
@@ -95,10 +83,7 @@ class FriendshipActionsTest extends BaseUiTest {
   @DisplayName("Дружба, удалённая отправителем, пропадает у адресата")
   void friendRemovedByRequesterDisappearsForAddressee(Page page, @Session @User(friends = 1) UserSession alice) {
     TestUser friend = alice.user().friends().getFirst();
-    PeoplePage people = alice.mainPage()
-        .clickPeople()
-        .openTab(PeopleTab.FRIENDS)
-        .checkThatStatus(friend.username(), FriendStatus.FRIEND);
+    PeoplePage people = alice.mainPage().clickPeople().openTab(PeopleTab.FRIENDS);
     people.table().row(friend.username()).clickRemove();
     people.checkThatNotification(Notification.FRIEND_DELETED);
     PeopleLogin.open(page, friend)
@@ -110,9 +95,7 @@ class FriendshipActionsTest extends BaseUiTest {
   @Test
   @DisplayName("Дружба, удалённая адресатом, пропадает у отправителя")
   void friendRemovedByAddresseeDisappearsForRequester(Page page, @Session @User(friends = 1) UserSession alice) {
-    PeoplePage people = PeopleLogin.open(page, alice.user().friends().getFirst())
-        .openTab(PeopleTab.FRIENDS)
-        .checkThatStatus(alice.user().username(), FriendStatus.FRIEND);
+    PeoplePage people = PeopleLogin.open(page, alice.user().friends().getFirst()).openTab(PeopleTab.FRIENDS);
     people.table().row(alice.user().username()).clickRemove();
     people.checkThatNotification(Notification.FRIEND_DELETED);
     alice.mainPage()

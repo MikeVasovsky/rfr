@@ -21,6 +21,6 @@ public enum PeopleTab {
 
   @Override
   public String toString() {
-    return name() + "{title=" + title + "}";
+    return title;
   }
 }
