@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.people;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.page.LandingPage;
@@ -22,13 +21,11 @@ public class PeoplePreconditionsTest extends BaseUiTest {
   void shouldShowEmptyFriendsWithoutFixtureFriends(@User TestUser user) {
     login(user);
 
-    Allure.step("На Friends нет пользователей", () ->
-        new PeoplePage(page)
-            .open()
-            .checkThatUrl(PeoplePage.URL)
-            .clickFriendsTab()
-            .checkThatNoUsersYet()
-    );
+    new PeoplePage(page)
+        .open()
+        .checkThatUrl(PeoplePage.URL)
+        .clickFriendsTab()
+        .checkThatNoUsersYet();
   }
 
   @Test
@@ -36,12 +33,10 @@ public class PeoplePreconditionsTest extends BaseUiTest {
   void shouldShowFriendsFromFixture(@User(friends = 2) TestUser user) {
     login(user);
 
-    Allure.step("На Friends две строки друзей", () ->
-        new PeoplePage(page)
-            .open()
-            .clickFriendsTab()
-            .checkThatUsersCount(2)
-    );
+    new PeoplePage(page)
+        .open()
+        .clickFriendsTab()
+        .checkThatUsersCount(2);
   }
 
   @Test
@@ -49,12 +44,10 @@ public class PeoplePreconditionsTest extends BaseUiTest {
   void shouldShowIncomeInvitationsFromFixture(@User(incomeInvitations = 2) TestUser user) {
     login(user);
 
-    Allure.step("На Income invitations две заявки", () ->
-        new PeoplePage(page)
-            .open()
-            .clickIncomeInvitationsTab()
-            .checkThatUsersCount(2)
-    );
+    new PeoplePage(page)
+        .open()
+        .clickIncomeInvitationsTab()
+        .checkThatUsersCount(2);
   }
 
   @Test
@@ -64,21 +57,17 @@ public class PeoplePreconditionsTest extends BaseUiTest {
   ) {
     login(user);
 
-    Allure.step("Friends и Income invitations по одной записи", () -> {
-      PeoplePage people = new PeoplePage(page).open();
-      people.clickFriendsTab().checkThatUsersCount(1);
-      people.clickIncomeInvitationsTab().checkThatUsersCount(1);
-    });
+    PeoplePage people = new PeoplePage(page).open();
+    people.clickFriendsTab().checkThatUsersCount(1);
+    people.clickIncomeInvitationsTab().checkThatUsersCount(1);
   }
 
   private void login(TestUser user) {
-    Allure.step("Открыть лендинг и авторизоваться", () ->
-        new LandingPage(page)
-            .open()
-            .clickLogin()
-            .fillLoginForm(user.username(), user.password())
-            .clickSignIn()
-            .checkThatUrl(MyTravelsPage.URL)
-    );
+    new LandingPage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(user.username(), user.password())
+        .clickSignIn()
+        .checkThatUrl(MyTravelsPage.URL);
   }
 }

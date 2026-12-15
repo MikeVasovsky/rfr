@@ -1,6 +1,5 @@
 package io.student.rangiffler.test.profile;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.model.TestProfile;
 import io.student.rangiffler.model.TestUser;
@@ -30,13 +29,11 @@ public class ProfileNegativeTest extends BaseUiTest {
   void shouldShowErrorWhenFirstNameTooLong(@User TestUser user) {
     login(user);
 
-    Allure.step("Ввести First Name длиннее 50 символов и нажать Save", () ->
-        new ProfilePage(page)
-            .open()
-            .fillFirstName("a".repeat(51))
-            .clickSave()
-            .checkThatFirstNameError(FIRST_NAME_TOO_LONG_ERROR)
-    );
+    new ProfilePage(page)
+        .open()
+        .fillFirstName("a".repeat(51))
+        .clickSave()
+        .checkThatFirstNameError(FIRST_NAME_TOO_LONG_ERROR);
   }
 
   @Test
@@ -44,13 +41,11 @@ public class ProfileNegativeTest extends BaseUiTest {
   void shouldShowErrorWhenSurnameTooLong(@User TestUser user) {
     login(user);
 
-    Allure.step("Ввести Surname длиннее 100 символов и нажать Save", () ->
-        new ProfilePage(page)
-            .open()
-            .fillSurname("b".repeat(101))
-            .clickSave()
-            .checkThatSurnameError(SURNAME_TOO_LONG_ERROR)
-    );
+    new ProfilePage(page)
+        .open()
+        .fillSurname("b".repeat(101))
+        .clickSave()
+        .checkThatSurnameError(SURNAME_TOO_LONG_ERROR);
   }
 
   @Test
@@ -58,11 +53,9 @@ public class ProfileNegativeTest extends BaseUiTest {
   void shouldKeepUsernameReadOnly(@User TestUser user) {
     login(user);
 
-    Allure.step("Проверить, что Username disabled и равен логину", () ->
-        new ProfilePage(page)
-            .open()
-            .checkThatUsername(user.username())
-    );
+    new ProfilePage(page)
+        .open()
+        .checkThatUsername(user.username());
   }
 
   @Test
@@ -71,37 +64,31 @@ public class ProfileNegativeTest extends BaseUiTest {
     TestProfile draft = RandomDataUtils.createProfile();
     login(user);
 
-    Allure.step("Изменить профиль и откатить через Reset", () ->
-        new ProfilePage(page)
-            .open()
-            .checkThatProfile("", "", DEFAULT_LOCATION)
-            .fillFirstName(draft.firstname())
-            .fillSurname(draft.surname())
-            .selectLocation(draft.country())
-            .clickReset()
-            .checkThatProfile("", "", DEFAULT_LOCATION)
-    );
+    new ProfilePage(page)
+        .open()
+        .checkThatProfile("", "", DEFAULT_LOCATION)
+        .fillFirstName(draft.firstname())
+        .fillSurname(draft.surname())
+        .selectLocation(draft.country())
+        .clickReset()
+        .checkThatProfile("", "", DEFAULT_LOCATION);
   }
 
   @Test
   @DisplayName("Гость с /profile редиректится на лендинг")
   void shouldRedirectGuestFromProfileToLanding() {
-    Allure.step("Открыть /profile без авторизации и проверить лендинг", () ->
-        new ProfilePage(page)
-            .openUnauthorized()
-            .checkThatUrl(LandingPage.URL)
-            .checkThatLoginIsVisible()
-    );
+    new ProfilePage(page)
+        .openUnauthorized()
+        .checkThatUrl(LandingPage.URL)
+        .checkThatLoginIsVisible();
   }
 
   private void login(TestUser user) {
-    Allure.step("Открыть лендинг и авторизоваться", () ->
-        new LandingPage(page)
-            .open()
-            .clickLogin()
-            .fillLoginForm(user.username(), user.password())
-            .clickSignIn()
-            .checkThatUrl(MyTravelsPage.URL)
-    );
+    new LandingPage(page)
+        .open()
+        .clickLogin()
+        .fillLoginForm(user.username(), user.password())
+        .clickSignIn()
+        .checkThatUrl(MyTravelsPage.URL);
   }
 }

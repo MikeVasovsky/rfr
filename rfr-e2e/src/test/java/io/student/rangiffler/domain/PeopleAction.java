@@ -22,6 +22,6 @@ public enum PeopleAction {
 
   @Override
   public String toString() {
-    return title;
+    return name() + "{title=" + title + "}";
   }
 }

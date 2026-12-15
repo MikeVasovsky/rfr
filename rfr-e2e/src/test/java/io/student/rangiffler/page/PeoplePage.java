@@ -5,6 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
+import io.student.rangiffler.domain.FriendStatus;
 import io.student.rangiffler.domain.Notification;
 import io.student.rangiffler.page.component.PeopleTable;
 import io.student.rangiffler.page.component.Snackbar;
@@ -71,6 +72,12 @@ public final class PeoplePage {
   @Step("Проверить уведомление на странице People: {notification}")
   public PeoplePage checkThatNotification(Notification notification) {
     snackbar.checkThatShown(notification);
+    return this;
+  }
+
+  @Step("Проверить уведомление на странице People: {text}")
+  public PeoplePage checkThatNotification(String text) {
+    snackbar.checkThatShown(text);
     return this;
   }
 
@@ -153,21 +160,21 @@ public final class PeoplePage {
     return this;
   }
 
-  @Step("Проверить друга {username}: строка и кнопка Remove")
-  public PeoplePage checkThatFriend(String username) {
-    peopleTable.row(username).checkThatFriend();
+  @Step("Проверить пользователя {username}: статус {status}")
+  public PeoplePage checkThatStatus(String username, FriendStatus status) {
+    peopleTable.row(username).checkThatStatus(status);
     return this;
   }
 
-  @Step("Проверить входящее invitation {username}: строка и кнопки Accept / Decline")
-  public PeoplePage checkThatIncomeInvitation(String username) {
-    peopleTable.row(username).checkThatIncomeInvitation();
+  @Step("Проверить лоадер пользователей")
+  public PeoplePage checkThatLoadingUsers() {
+    peopleTable.checkThatLoadingUsers();
     return this;
   }
 
-  @Step("Проверить исходящее invitation {username}: строка, Waiting... и Cancel")
-  public PeoplePage checkThatOutcomeInvitation(String username) {
-    peopleTable.row(username).checkThatOutcomeInvitation();
+  @Step("Проверить, что лоадер пользователей скрыт")
+  public PeoplePage checkThatLoadingUsersHidden() {
+    peopleTable.checkThatLoadingUsersHidden();
     return this;
   }
 }
