@@ -1,6 +1,5 @@
 package io.student.rangiffler.jupiter.extension.user;
 
-import io.qameta.allure.Allure;
 import io.student.rangiffler.data.fixture.UserFixture;
 import io.student.rangiffler.data.fixture.user.UserRequest;
 import io.student.rangiffler.jupiter.annotation.user.User;
@@ -30,12 +29,9 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
     for (int index = 0; index < parameters.length; index++) {
       User user = parameters[index].getAnnotation(User.class);
       if (user != null) {
-        int parameterIndex = index;
-        Allure.step("Создать пользователя в auth БД [param=" + parameterIndex + "]", () -> {
-          UserFixture fixture = UserRequest.from(user).fixture();
-          store(context).put(key(parameterIndex), fixture);
-          fixture.create();
-        });
+        UserFixture fixture = UserRequest.from(user).fixture();
+        store(context).put(key(index), fixture);
+        fixture.create();
       }
     }
   }
@@ -78,8 +74,7 @@ public final class UserExtension implements BeforeEachCallback, ParameterResolve
       }
       UserFixture fixture = store(context).remove(key(index), UserFixture.class);
       if (fixture != null) {
-        int parameterIndex = index;
-        Allure.step("Удалить пользователя из auth БД [param=" + parameterIndex + "]", fixture::close);
+        fixture.close();
       }
     }
   }

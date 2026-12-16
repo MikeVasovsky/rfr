@@ -36,6 +36,6 @@ public record UserRequest(int friends, int incomeInvitations, int outcomeInvitat
     if (outcomeInvitations > 0) {
       fixture = UserWithOutcomeInvitationsFixture.wrap(fixture, outcomeInvitations);
     }
-    return fixture;
+    return AllureUserFixture.wrap(fixture);
   }
 }
