@@ -47,6 +47,9 @@ dependencies {
 
 allure {
     version = allureReportVersion
+    report {
+        configFile = file('allurerc.json')
+    }
     adapter {
         autoconfigure.set(false)
     }
