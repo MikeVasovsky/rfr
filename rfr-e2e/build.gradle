@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'io.student'
-version = '1.3.0'
+version = '1.4.0'
 
 def allureJavaVersion = '3.0.0'
 def allureReportVersion = '3.17.0'
@@ -48,7 +48,7 @@ dependencies {
 allure {
     version = allureReportVersion
     report {
-        configFile = file('allurerc.json')
+        configFile = file('allurerc.mjs')
     }
     adapter {
         autoconfigure.set(false)
