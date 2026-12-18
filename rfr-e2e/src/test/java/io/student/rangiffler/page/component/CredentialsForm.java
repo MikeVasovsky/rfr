@@ -2,7 +2,9 @@ package io.student.rangiffler.page.component;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 
 /**
  * Переиспользуемый блок полей username/password на формах login и register auth-сервера.
@@ -18,7 +20,10 @@ public final class CredentialsForm {
   }
 
   @Step("Заполнить учётные данные: {username} / {password}")
-  public CredentialsForm fillCredentials(String username, String password) {
+  public CredentialsForm fillCredentials(
+      String username,
+      @Param(mode = Parameter.Mode.MASKED) String password
+  ) {
     usernameInput.fill(username);
     passwordInput.fill(password);
     return this;

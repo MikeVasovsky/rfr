@@ -22,6 +22,17 @@ export default {
       ],
     },
     {
+      // After stand: unavailable MySQL is stand, not data.
+      name: "data",
+      matchers: [
+        {
+          statuses: ["broken"],
+          trace:
+            "BadSqlGrammarException|SQLSyntaxErrorException|DataIntegrityViolationException",
+        },
+      ],
+    },
+    {
       name: "visual",
       matchers: [
         {

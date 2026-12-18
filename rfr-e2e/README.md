@@ -111,6 +111,8 @@ cd rfr-e2e
 
 HTML: `rfr-e2e/build/reports/allure-report/`.
 
+Пароли тестовых пользователей в Allure маскируются до записи JSON (`AllureSecretsMask`): параметры с `@Param(mode = MASKED)` на формах login/register и вхождения значений в шагах; bcrypt-хеши в SQL-шагах тоже. Категории отчёта (`allurerc.mjs`): `stand` → `data` (SQL/ограничения БД в фикстурах) → `visual`; индекс падений — `failures.md` в корне отчёта.
+
 ## Как лучше работать
 
 | Задача | Команда |

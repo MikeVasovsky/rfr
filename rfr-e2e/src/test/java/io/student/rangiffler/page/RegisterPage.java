@@ -3,7 +3,9 @@ package io.student.rangiffler.page;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
+import io.qameta.allure.Param;
 import io.qameta.allure.Step;
+import io.qameta.allure.model.Parameter;
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.page.component.CredentialsForm;
 
@@ -33,9 +35,13 @@ public final class RegisterPage {
   }
 
   @Step("Заполнить форму регистрации: {username} / {password}")
-  public RegisterPage fillRegistrationForm(String username, String password) {
+  public RegisterPage fillRegistrationForm(
+      String username,
+      @Param(mode = Parameter.Mode.MASKED) String password,
+      @Param(mode = Parameter.Mode.MASKED) String passwordConfirmation
+  ) {
     credentialsForm.fillCredentials(username, password);
-    passwordSubmitInput.fill(password);
+    passwordSubmitInput.fill(passwordConfirmation);
     return this;
   }
 

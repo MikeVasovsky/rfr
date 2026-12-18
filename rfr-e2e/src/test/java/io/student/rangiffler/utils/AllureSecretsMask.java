@@ -16,22 +16,19 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
- * Allure-listener: вычищает пароли из результатов ДО записи JSON в {@code allure-results}.
+ * Allure-listener: вычищает секреты из результатов ДО записи JSON в {@code allure-results}.
  * <p>
- * Работает в {@code beforeTestWrite} (тест) и {@code beforeContainerWrite} (before/after-фикстуры).
- * Порядок важен: сначала по дереву собираются значения параметров {@code password} (источник секрета),
- * затем они заменяются в именах шагов, параметрах и statusDetails, и только потом сам параметр
- * получает маску. Хеши {@code {bcrypt}…} из SQL-шагов режутся регэкспом.
+ * Источник секрета — параметры с {@code @Param(mode = MASKED|HIDDEN)}; их значения
+ * подменяются маской в параметрах, именах шагов и statusDetails. Хеши {@code {bcrypt}…}
+ * из SQL-шагов режутся регэкспом. Attachments (скриншоты, Playwright trace.zip) не трогает.
  * <p>
  * Регистрация — по файлу на каждый интерфейс: {@code META-INF/services/io.qameta.allure.listener.TestLifecycleListener}
- * и {@code ...ContainerLifecycleListener} (Allure 3 грузит их по отдельности).
- * Не покрывает attachments (скриншоты, Playwright trace.zip).
+ * и {@code ...ContainerLifecycleListener}.
  */
 public final class AllureSecretsMask implements TestLifecycleListener, ContainerLifecycleListener {
 
-  static final String MASK = "***";
+  static final String MASK = "******";
 
-  private static final Set<String> SECRET_PARAMETERS = Set.of("password");
   private static final Pattern BCRYPT_HASH = Pattern.compile("\\{bcrypt\\}[^'\"\\s,)]+");
 
   @Override
@@ -86,7 +83,8 @@ public final class AllureSecretsMask implements TestLifecycleListener, Container
   }
 
   private static boolean isSecret(Parameter parameter) {
-    return parameter.getName() != null && SECRET_PARAMETERS.contains(parameter.getName().toLowerCase());
+    Parameter.Mode mode = parameter.getMode();
+    return mode == Parameter.Mode.MASKED || mode == Parameter.Mode.HIDDEN;
   }
 
   private static String mask(String text, Set<String> secrets) {

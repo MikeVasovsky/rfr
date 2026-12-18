@@ -30,7 +30,7 @@ public class RegistrationTest extends BaseUiTest {
           .clickRegister();
 
       new RegisterPage(page)
-          .fillRegistrationForm(user.username(), user.password())
+          .fillRegistrationForm(user.username(), user.password(), user.password())
           .clickSignUp()
           .checkThatSuccessMessage(successMessage)
           .clickSignIn();

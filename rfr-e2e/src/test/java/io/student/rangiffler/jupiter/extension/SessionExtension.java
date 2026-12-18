@@ -3,13 +3,13 @@ package io.student.rangiffler.jupiter.extension;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Tracing;
-import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.jupiter.annotation.Session;
 import io.student.rangiffler.jupiter.annotation.user.User;
 import io.student.rangiffler.jupiter.extension.user.UserExtension;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.session.GuestSession;
 import io.student.rangiffler.session.UserSession;
+import io.student.rangiffler.session.fixture.AllureSessionFixture;
 import io.student.rangiffler.session.fixture.GuestSessionFixture;
 import io.student.rangiffler.session.fixture.SessionFixture;
 import io.student.rangiffler.session.fixture.UserSessionFixture;
@@ -29,12 +29,12 @@ import java.lang.reflect.Parameter;
  * Dual UI-сессии: второй {@link BrowserContext} на том же {@link Browser}, что у {@link BaseUiTest}.
  * {@code @Session GuestSession} — без {@code @User}; {@code @Session @User UserSession} — с UI-login.
  * {@code @Session(useStubs = true)} — non-empty {@code Optional<GqlStubs>} в record сессии (close в fixture).
- * Trace сессии стартует до входа и останавливается в {@link #afterTestExecution}.
+ * Фикстура оборачивается в {@link AllureSessionFixture} (Set up / Tear down в Allure).
+ * Trace сессии стартует до входа и останавливается в {@link #afterTestExecution}; затем {@code close()}.
  */
 public final class SessionExtension
     implements BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
 
-  private static final TestConfig CFG = TestConfig.getInstance();
   private static final ExtensionContext.Namespace NAMESPACE =
       ExtensionContext.Namespace.create(SessionExtension.class);
 
@@ -65,6 +65,10 @@ public final class SessionExtension
             context
         );
       }
+      SessionFixture<?> fixture = context.getStore(NAMESPACE).remove(key(index), SessionFixture.class);
+      if (fixture != null) {
+        fixture.close();
+      }
     }
   }
 
@@ -92,18 +96,31 @@ public final class SessionExtension
     boolean annotated = parameter.isAnnotationPresent(User.class);
     boolean useStubs = parameter.getAnnotation(Session.class).useStubs();
     BrowserContext browser = browserContext(context, index);
-    if (parameter.getType() == GuestSession.class && !annotated) {
-      return new GuestSessionFixture(browser, useStubs);
+    try {
+      if (parameter.getType() == GuestSession.class && !annotated) {
+        return new AllureSessionFixture<>(new GuestSessionFixture(browser, useStubs), "guest");
+      }
+      if (parameter.getType() == UserSession.class && annotated) {
+        TestUser user = UserExtension.user(context, index);
+        return new AllureSessionFixture<>(
+            new UserSessionFixture(browser, user, useStubs),
+            user.username()
+        );
+      }
+      throw new ExtensionConfigurationException(
+          "@Session expects GuestSession without @User or UserSession with @User, got "
+              + (annotated ? "@User " : "") + parameter.getType().getSimpleName()
+              + " in parameter " + index + " of " + context.getRequiredTestMethod()
+      );
+    } catch (RuntimeException | Error failure) {
+      context.getStore(NAMESPACE).remove(traceKey(index), Tracing.class);
+      try {
+        browser.close();
+      } catch (RuntimeException ignored) {
+        // best-effort: context must not leak if fixture never reaches Store
+      }
+      throw failure;
     }
-    if (parameter.getType() == UserSession.class && annotated) {
-      TestUser user = UserExtension.user(context, index);
-      return new UserSessionFixture(browser, user, useStubs);
-    }
-    throw new ExtensionConfigurationException(
-        "@Session expects GuestSession without @User or UserSession with @User, got "
-            + (annotated ? "@User " : "") + parameter.getType().getSimpleName()
-            + " in parameter " + index + " of " + context.getRequiredTestMethod()
-    );
   }
 
   private static BrowserContext browserContext(ExtensionContext context, int index) {
