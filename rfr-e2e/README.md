@@ -43,7 +43,9 @@ Windows: `.\gradlew.bat` вместо `./gradlew`. Нужны Docker Desktop и 
 | Пакет | Назначение |
 |-------|------------|
 | `network` | GraphQL для UI-тестов: `GqlStubs` (`hold` / `shouldReturnBody` / `shouldPatchBody` / `error`), `HeldOperation`, `StubbedOperation`, `PatchedOperation` (fetch + JsonPath patch), `AwaitedGqlOperation`, `GqlRequest` |
-| `jupiter` | JUnit-расширения и аннотации: `@User` / `@StaticUser`, `@Session`, `@UiTest`, `@Theme` (`ThemeExtension`: `mui-mode` в `localStorage` через `addInitScript` + `emulateMedia`; метод сильнее класса, внешний класс действует во `@Nested`, тема применяется и к контексту `@Session`; без аннотации тест светлый), `ScreenshotDiffExtension`, пробы EngineTestKit в `jupiter/probe/` |
+| `jupiter` | JUnit-расширения и аннотации: `@User` / `@StaticUser`, `@Session`, `@UiTest`, `@Theme` (`ThemeExtension`: `mui-mode` в `localStorage` через `addInitScript` + `emulateMedia`; метод сильнее класса, внешний класс действует во `@Nested`, тема применяется и к контексту `@Session`; без аннотации тест светлый), `@TemporaryCountry` (`CountryExtension` создаёт строку справочника до теста и удаляет после), `ScreenshotDiffExtension`, пробы EngineTestKit в `jupiter/probe/` |
+
+Параллельный `e2e` не сериализует весь suite ради справочника стран. Тесты, которые читают таблицу `country` целиком, берут `@ResourceLock(value = "rangiffler-api.country", mode = READ)`; тест, который добавляет временную страну, — тот же ресурс с `READ_WRITE`. Имя ресурса — схема и таблица, не имя класса.
 
 ## Рекомендуемый способ (очистка + прогон + отчёт)
 

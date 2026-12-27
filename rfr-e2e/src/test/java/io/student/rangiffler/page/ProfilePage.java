@@ -76,13 +76,28 @@ public final class ProfilePage {
     return this;
   }
 
+  @Step("Открыть список Location")
+  public ProfilePage openLocationList() {
+    locationCombobox.click();
+    return this;
+  }
+
   @Step("Выбрать Location: {country}")
   public ProfilePage selectLocation(String country) {
-    locationCombobox.click();
-    page.getByRole(AriaRole.OPTION)
-        .filter(new Locator.FilterOptions()
-            .setHas(page.getByRole(AriaRole.IMG, exactRole(country))))
-        .click();
+    openLocationList();
+    locationOption(country).click();
+    return this;
+  }
+
+  @Step("Проверить, что в списке Location есть страна {country}")
+  public ProfilePage checkThatCountryListed(String country) {
+    assertThat(locationOption(country)).isVisible();
+    return this;
+  }
+
+  @Step("Проверить, что в списке Location {count} стран")
+  public ProfilePage checkThatCountriesCount(int count) {
+    assertThat(page.getByRole(AriaRole.OPTION)).hasCount(count);
     return this;
   }
 
@@ -166,6 +181,12 @@ public final class ProfilePage {
         () -> assertThat(avatarImage).hasAttribute("src", Pattern.compile("^data:im.*"))
     );
     return this;
+  }
+
+  private Locator locationOption(String country) {
+    return page.getByRole(AriaRole.OPTION)
+        .filter(new Locator.FilterOptions()
+            .setHas(page.getByRole(AriaRole.IMG, exactRole(country))));
   }
 
   private static Path avatarPath() {

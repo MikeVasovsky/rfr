@@ -1,12 +1,13 @@
 # HW12 — отчёт для PR (параллельный запуск)
 
-База ветки: `hw/12-parallel` от `11-hw`. Б3 ещё не делался.
+База ветки: `hw/12-parallel` от `11-hw`.
 
 ## Summary
 
 - Перед Б1 конфиг выровнен под конец занятия 12: параллель только у задачи `:rfr-e2e:e2e`, `test` последовательный, потоки из `-Drfr.threads` (default 4).
 - **Б1.** Две поломки изоляции: static `Page` и static `Locator`. Каждая — отдельный коммит и `git revert`. В итоговом коде static `Page` / `Locator` нет.
 - **Б2.** Замер цены `@Isolated` на самом длинном UI-классе `FriendshipActionsTest`. `@Disabled` и `@Isolated` — отдельные коммиты и `git revert`. В итоговом коде этих аннотаций на классе нет.
+- **Б3.** Общий справочник `country`: фикстура `@TemporaryCountry`, два класса `CountryListReadTest` / `CountryListWriteTest`, гонка до блокировки, `@ResourceLock("rangiffler-api.country")`, решения шага 6.
 - Версия `rfr-e2e`: `1.6.0`.
 
 ## Выравнивание конфига
@@ -146,8 +147,95 @@ Profile-тест сам на `/people` не ходит. Оба смотрели 
 
 То же для `MyTravelsMockTest` из методички: mock-лента из JSON, свой пользователь и браузер на тест, static только константы.
 
+## Б3. Общий справочник стран и `@ResourceLock`
+
+Тесты разнесены в два класса, чтобы они могли идти параллельно: `CountryListWriteTest` (`@TemporaryCountry`, ищет созданную страну в Location) и `CountryListReadTest` (число OPTION в Location = `SELECT COUNT(*) FROM country`). Читающий тест сначала открывает список и проверяет `Canada`, затем сравнивает count — это честно расширяет окно без `sleep`.
+
+Фикстура: `CountryFixture` / `AllureCountryFixture`, SQL `create_country.sql` / `delete_country.sql`. Код `rfr_` + 8 символов, имя `Rfrland …`. Флаг копируется у существующей строки. `CountryExtension` кладёт фикстуру в Store до `create()`, в тест уходит имя страны, `afterEach` вызывает `close()`.
+
+### Гонка до блокировки
+
+Команда: `.\gradlew.bat :rfr-e2e:e2e --tests "*CountryList*" "-Drfr.threads=2"`.
+
+Первая серия из 10 прогонов (до проверки `Canada` в читающем тесте): 9 зелёных, одно падение на логине (`/my-travels` vs `/`) — не расхождение числа стран. После расширения окна читающего теста:
+
+| Прогонов | Падений | Сообщение |
+|---|---|---|
+| 10 | **10 / 10** | `CountryListReadTest`: `Locator expected to have count. Expected: 238, Received: 239` |
+
+Пишущий тест во всех 10 прогонах был зелёный. Читающий видел в UI 239 пунктов (справочник + временная страна), а JDBC после удаления временной строки возвращал 238. После suite в `country` снова 238 строк, хвостов `rfr_%` / `Rfrland %` нет.
+
+### После `@ResourceLock`
+
+`CountryListReadTest` — `@ResourceLock(value = "rangiffler-api.country", mode = READ)`.
+`CountryListWriteTest` — тот же ресурс, `READ_WRITE`.
+
+| Потоки | Прогонов | Падений |
+|---|---|---|
+| 2 | 10 | 0 / 10 |
+| 4 | 10 | 0 / 10 |
+
+По XML timestamp классы больше не пересекаются: `READ_WRITE` сериализует писателя относительно читателя. После прогонов снова 238 стран и 0 пользователей `rfr_%`.
+
+### Шаг 6. Кому ещё нужна блокировка
+
+Лишняя блокировка сериализует тесты без нужды. Смотрели тесты, которые трогают страны:
+
+| Тест | Блокировка | Почему |
+|---|---|---|
+| `ProfileTest.shouldPersistLocationAfterReload` | не нужна | выбирает конкретную `Canada`; лишняя временная страна не мешает клику по имени |
+| `ProfileTest.shouldChangeCountryDeterministically` | не нужна | то же: `Canada` → `France`, без сравнения размера справочника |
+| `ProfileTest.shouldResetToSavedProfileValues` | не нужна | выбирает `Canada` / `France` по имени, размер списка не проверяет |
+| `ProfileNegativeTest.shouldResetUnsavedProfileChanges` | не нужна | `selectLocation` по имени из фиксированного набора |
+| `MyTravelsMockTest` | не нужна | страны из mock-ленты JSON, таблицу `country` не читает целиком и не пишет |
+| `AddPhotoDialogTest` | не нужна | ARIA-снимок диалога с дефолтной `Russian Federation`, не каталог |
+
+Прогон `test.profile.*` + `MyTravelsMockTest` + `AddPhotoDialogTest` на 4 потоках вместе с пишущим `CountryListWriteTest` — зелёный.
+
+### Ответы на вопросы Б3
+
+**Почему у читающего теста `READ`, а не `READ_WRITE`?**
+
+Читающий тест справочник не меняет. Несколько читателей могут держать `READ` одновременно и идти параллельно. `READ_WRITE` у читателя запретил бы это без выигрыша в корректности. Если читающих тестов станет три, все трое с `READ` смогут идти вместе; остановит их только писатель с `READ_WRITE`.
+
+**Почему здесь не подходит `@Isolated` из Б2?**
+
+`@Isolated` останавливает весь остальной suite, пока класс идёт. Справочник волнует только тесты, которые читают `country` целиком или пишут в неё. Остальные классы могут продолжать параллельно. `@ResourceLock` сериализует только участников одного ресурса.
+
+**Почему имя ресурса — имя таблицы, а не имя класса теста?**
+
+Ресурс — общая таблица `rangiffler-api.country`, а не конкретный класс. Имя класса связало бы блокировку с одним тестом: другой читатель или писатель той же таблицы не увидел бы тот же lock. Схема и таблица совпадают с тем, что реально шарится.
+
+## Ревью `test-reviewer` (Б3: `jupiter/` и `data/`)
+
+Ревьюер смотрел код без прогона. Каждое замечание сверено строкой кода или уже снятым прогоном.
+
+Ресурсы:
+
+- Временная страна: владелец `AllureCountryFixture` → `CountryFixture` в Store `CountryExtension` (ключ `country-<index>`). Получение: `beforeEach` `put` до `create()`. Хранение: Store, в тест уходит только имя `String`. Освобождение: `afterEach` `remove` + `close()` → `Country.delete()` по `code`. `Country.create` идёт в `Databases.API.run` (транзакция).
+- Пользователь `@User`: как раньше, дерево `UserFixture`.
+- Page / BrowserContext: `BrowserLifecycleExtension` / `BaseUiTest`.
+
+Ответы на вопросы ДЗ:
+
+- Кто владеет временной страной: фикстура в Store, не тест и не static-поле.
+- Удаляется ли страна, если тест упал до проверки: да, `afterEach` вызывается и после падения (`CountryExtension.java:64-74`); `close()` no-op, если `create()` не записал поле (`CountryFixture.java:39-43`). После прогонов в таблице 238 стран, хвостов `rfr_%` / `Rfrland %` нет. Отдельного красного `CountryListWriteTest` не гоняли.
+- Может ли страна одного теста попасть в список другого: без `@ResourceLock` — да, 10/10 падений `CountryListReadTest` `Expected: 238, Received: 239`. С блокировкой Read/Write — нет на 20 прогонах.
+
+### Замечание 1. Временная страна может оказаться в списке теста без lock
+
+Подтверждено по коду: `ProfileTest`, `ProfileNegativeTest` и `AddPhotoDialogTest` не берут `@ResourceLock`, а `selectLocation` / ARIA смотрят Location. JUnit сериализует только участников `rangiffler-api.country`.
+
+Не чиним добавлением lock на эти классы. Шаг 6 ДЗ: лишняя блокировка — ошибка. Эти тесты ищут страну по `img` с именем (`ProfilePage.locationOption`), размер справочника не проверяют. Совместный прогон `test.profile.*` + `MyTravelsMockTest` + `AddPhotoDialogTest` с `CountryListWriteTest` на 4 потоках был зелёный (`ProfileTest` и `CountryListWriteTest` стартовали в одну метку XML `2026-12-27T11:51:01.836Z`).
+
+### Замечание 2. `String` вместо `record`
+
+Не ошибка владения и не чиним. Skill просит `record`, ДЗ задаёт `@TemporaryCountry String country`. Фикстура в тест не уходит.
+
+Иных подтверждённых дефектов владения, слоёв и PO нет. Ограничение: отдельной EngineTestKit-пробы для `CountryExtension` нет.
+
 ## Что сделал агент / что руками
 
-Агент: выровнял конфиг, смоделировал обе поломки Б1, прогнал классы, разобрал Allure, сделал revert. Для Б2 прогрел полный suite, выбрал самый длинный класс, снял медианы `T` / `T_класс` / `T_остальные` / `T_iso`, сделал commit и revert `@Disabled` и `@Isolated`.
+Агент: выровнял конфиг, смоделировал обе поломки Б1, прогнал классы, разобрал Allure, сделал revert. Для Б2 прогрел полный suite, выбрал самый длинный класс, снял медианы `T` / `T_класс` / `T_остальные` / `T_iso`, сделал commit и revert `@Disabled` и `@Isolated`. Для Б3 написал фикстуру и тесты, воспроизвёл гонку, поставил `@ResourceLock`, повторил прогоны, записал шаг 6 и ответы.
 
-Полный suite для Б1 отдельно не гоняли. Для Б2 гоняли `:rfr-e2e:e2e` на 4 потоках.
+Полный suite для Б1 отдельно не гоняли. Для Б2 гоняли `:rfr-e2e:e2e` на 4 потоках. Для Б3 гоняли `*CountryList*` и связанный набор profile/travels, не весь suite.
