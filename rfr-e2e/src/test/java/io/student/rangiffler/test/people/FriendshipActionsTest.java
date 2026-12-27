@@ -11,6 +11,7 @@ import io.student.rangiffler.page.PeoplePage;
 import io.student.rangiffler.page.PeopleTab;
 import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.test.BaseUiTest;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +21,7 @@ import java.util.List;
  * Атомарные действия дружбы на двух сессиях: основной {@link Page} и {@link UserSession}.
  */
 @UiTest
+@Disabled("Б2: замер T_остальные")
 @DisplayName("Действия с дружбой на двух сессиях")
 class FriendshipActionsTest extends BaseUiTest {
 
