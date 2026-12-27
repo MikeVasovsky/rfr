@@ -13,7 +13,6 @@ import io.student.rangiffler.session.UserSession;
 import io.student.rangiffler.test.BaseUiTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import java.util.List;
 
@@ -21,7 +20,6 @@ import java.util.List;
  * Атомарные действия дружбы на двух сессиях: основной {@link Page} и {@link UserSession}.
  */
 @UiTest
-@Isolated
 @DisplayName("Действия с дружбой на двух сессиях")
 class FriendshipActionsTest extends BaseUiTest {
 
