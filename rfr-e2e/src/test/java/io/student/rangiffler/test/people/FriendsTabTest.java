@@ -8,7 +8,6 @@ import io.student.rangiffler.page.MyTravelsPage;
 import io.student.rangiffler.page.PeoplePage;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.test.BaseUiTest;
-import io.student.rangiffler.test.SharedPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,10 +20,9 @@ public class FriendsTabTest extends BaseUiTest {
   @Test
   @DisplayName("Без друзей вкладка Friends пустая")
   void shouldShowEmptyFriends(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new PeoplePage(SharedPage.page)
+    new PeoplePage(page)
         .open()
         .clickFriendsTab()
         .checkThatNoUsersYet();
@@ -35,14 +33,13 @@ public class FriendsTabTest extends BaseUiTest {
   void shouldShowOnlyFriendWithRemove(
       @User(friends = 1, incomeInvitations = 1, outcomeInvitations = 1) TestUser user
   ) {
-    SharedPage.page = page;
     login(user);
 
     TestUser friend = user.friends().get(0);
     TestUser income = user.incomeInvitations().get(0);
     TestUser outcome = user.outcomeInvitations().get(0);
 
-    new PeoplePage(SharedPage.page)
+    new PeoplePage(page)
         .open()
         .clickFriendsTab()
         .checkThatUsersCount(1)
@@ -54,11 +51,10 @@ public class FriendsTabTest extends BaseUiTest {
   @Test
   @DisplayName("ARIA snapshot строки друга на Friends совпадает со строгим шаблоном")
   void friendRowMatchesAriaSnapshot(@User(friends = 1) TestUser user) {
-    SharedPage.page = page;
     login(user);
 
     TestUser friend = user.friends().getFirst();
-    new PeoplePage(SharedPage.page)
+    new PeoplePage(page)
         .open()
         .clickFriendsTab()
         .checkThatAriaSnapshot(
@@ -71,7 +67,7 @@ public class FriendsTabTest extends BaseUiTest {
   }
 
   private void login(TestUser user) {
-    new LandingPage(SharedPage.page)
+    new LandingPage(page)
         .open()
         .clickLogin()
         .fillLoginForm(user.username(), user.password())

@@ -7,7 +7,6 @@ import io.student.rangiffler.page.MyTravelsPage;
 import io.student.rangiffler.page.ProfilePage;
 import io.student.rangiffler.jupiter.annotation.UiTest;
 import io.student.rangiffler.test.BaseUiTest;
-import io.student.rangiffler.test.SharedPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,10 +28,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("First Name сохраняется и читается после reload")
   void shouldPersistFirstNameAfterReload(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .fillFirstName(FIRST_NAME)
         .clickSave()
@@ -44,10 +42,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("Surname сохраняется и читается после reload")
   void shouldPersistSurnameAfterReload(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .fillSurname(SURNAME)
         .clickSave()
@@ -59,10 +56,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("Location сохраняется и читается после reload")
   void shouldPersistLocationAfterReload(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .selectLocation(COUNTRY_CANADA)
         .clickSave()
@@ -74,10 +70,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("Avatar сохраняется и читается после reload")
   void shouldPersistAvatarAfterReload(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .uploadAvatar()
         .clickSave()
@@ -89,10 +84,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("Reset возвращает сохранённые значения профиля")
   void shouldResetToSavedProfileValues(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .fillFirstName(FIRST_NAME)
         .fillSurname(SURNAME)
@@ -102,7 +96,7 @@ public class ProfileTest extends BaseUiTest {
         .reload()
         .checkThatProfile(FIRST_NAME, SURNAME, COUNTRY_CANADA);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .fillFirstName(DRAFT_FIRST_NAME)
         .fillSurname(DRAFT_SURNAME)
         .selectLocation(COUNTRY_FRANCE)
@@ -113,10 +107,9 @@ public class ProfileTest extends BaseUiTest {
   @Test
   @DisplayName("Смена страны сохраняется детерминированно")
   void shouldChangeCountryDeterministically(@User TestUser user) {
-    SharedPage.page = page;
     login(user);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .open()
         .selectLocation(COUNTRY_CANADA)
         .clickSave()
@@ -124,7 +117,7 @@ public class ProfileTest extends BaseUiTest {
         .reload()
         .checkThatProfile("", "", COUNTRY_CANADA);
 
-    new ProfilePage(SharedPage.page)
+    new ProfilePage(page)
         .selectLocation(COUNTRY_FRANCE)
         .clickSave()
         .checkThatProfileUpdated()
@@ -133,7 +126,7 @@ public class ProfileTest extends BaseUiTest {
   }
 
   private void login(TestUser user) {
-    new LandingPage(SharedPage.page)
+    new LandingPage(page)
         .open()
         .clickLogin()
         .fillLoginForm(user.username(), user.password())
