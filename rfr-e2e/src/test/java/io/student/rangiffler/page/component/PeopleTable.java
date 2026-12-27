@@ -25,14 +25,16 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 public final class PeopleTable {
 
   private final Page page;
-  private final Locator tableRows;
+  private static Locator tableRows;
   private final Locator emptyUsersMessage;
   private final Locator loadingUsers;
   private final Locator peopleList;
 
   public PeopleTable(Page page) {
     this.page = page;
-    this.tableRows = page.getByTestId("people-row");
+    if (tableRows == null) {
+      tableRows = page.getByTestId("people-row");
+    }
     this.emptyUsersMessage = page.getByText("There are no users yet", exactText());
     this.loadingUsers = page.getByRole(AriaRole.PROGRESSBAR, exactRole("Loading users"));
     this.peopleList = page.getByRole(AriaRole.TABLE, exactRole("People"))
